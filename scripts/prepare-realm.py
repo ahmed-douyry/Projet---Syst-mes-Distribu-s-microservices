@@ -20,6 +20,7 @@ for client in realm.get('clients', []):
         client['baseUrl'] = f'https://{domain}'
         client.pop('secret', None)
 output = root / 'infra/keycloak/realm-production.json'
+output.parent.mkdir(parents=True, exist_ok=True)
 output.write_text(json.dumps(realm, indent=2) + '\n')
 output.chmod(0o600)
 print(f'Realm préparé : {output}')
