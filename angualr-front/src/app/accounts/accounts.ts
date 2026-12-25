@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, firstValueFrom, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { Account, AccountList, RequestStatus } from '../model/accounts.mode';
 import { AccountsApi } from '../services/accounts-api';
 import { PortfolioInsights } from '../components/portfolio-insights/portfolio-insights';
@@ -49,6 +49,7 @@ export class Accounts {
   readonly pageSize = 8;
   readonly exportMessage = signal('');
   readonly selectedAccount = signal<Account | null>(null);
+  readonly balancesVisible=signal(true);readonly actionMessage=signal('');
   readonly detailsDialog = viewChild<ElementRef<HTMLDialogElement>>('detailsDialog');
   readonly accounts = computed(() => this.state().accounts);
   readonly loading = computed(() => this.state().status === RequestStatus.LOADING);
@@ -176,6 +177,8 @@ export class Accounts {
     this.detailsDialog()?.nativeElement.close();
     this.selectedAccount.set(null);
   }
+  async copyBankValue(value:string|undefined):Promise<void>{if(!value)return;try{await navigator.clipboard.writeText(value);this.actionMessage.set('Coordonnée copiée.');}catch{this.actionMessage.set('Copie indisponible sur ce navigateur.');}}
+  async downloadRib(account:Account):Promise<void>{if(!account.id)return;try{const blob=await firstValueFrom(this.api.ribPdf(account.id));const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ebank-rib-fictif.pdf';a.click();URL.revokeObjectURL(url);this.actionMessage.set('RIB fictif téléchargé.');}catch{this.actionMessage.set('Téléchargement du RIB indisponible.');}}
   updateQuery(value: string): void {
     this.query.set(value);
     this.page.set(1);

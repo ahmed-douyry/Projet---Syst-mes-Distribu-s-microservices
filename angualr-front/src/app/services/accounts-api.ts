@@ -9,6 +9,7 @@ export interface AccountOpeningRequest {
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'; reason?: string;
   accountId?: string; accountNumber?: string; createdAt: string;
 }
+export interface ReviewOpening extends AccountOpeningRequest { ownerSubject?:string; }
 
 @Injectable({ providedIn: 'root' })
 export class AccountsApi {
@@ -27,4 +28,6 @@ export class AccountsApi {
     return this.http.post<AccountOpeningRequest>(environment.apiBaseUrl + `/EBANK-SERVICE/account-requests/${encodeURIComponent(id)}/cancel`, {});
   }
   ribPdf(id:string):Observable<Blob>{return this.http.get(environment.apiBaseUrl+`/EBANK-SERVICE/bankAccounts/mine/${encodeURIComponent(id)}/rib.pdf`,{responseType:'blob'});}
+  pendingForAdvisor():Observable<ReviewOpening[]>{return this.http.get<ReviewOpening[]>(environment.apiBaseUrl+'/EBANK-SERVICE/account-requests/pending');}
+  decideOpening(id:string,status:'APPROVED'|'REJECTED',reason?:string):Observable<ReviewOpening>{return this.http.post<ReviewOpening>(environment.apiBaseUrl+`/EBANK-SERVICE/account-requests/${encodeURIComponent(id)}/decision`,{status,reason});}
 }

@@ -24,6 +24,8 @@ describe('Advisor', () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     http.expectOne(endpoint).flush(requests);
+    http.expectOne('http://localhost:9999/EBANK-SERVICE/account-requests/pending').flush([]);
+    http.expectOne('http://localhost:9999/CUSTOMER-SERVICE/kyc/pending').flush([]);
     await fixture.whenStable();
     const advisor = fixture.componentInstance;
     expect([advisor.pendingCount(), advisor.acceptedCount(), advisor.rejectedCount()]).toEqual([1, 1, 1]);

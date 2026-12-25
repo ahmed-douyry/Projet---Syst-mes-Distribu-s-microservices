@@ -4,6 +4,8 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { CreditApplication, CreditStatus } from '../model/credit.model';
 import { CreditApi } from '../services/credit-api';
+import { AccountsApi, ReviewOpening } from '../services/accounts-api';
+import { KycReview, ProfileApi } from '../services/profile-api';
 
 @Component({
   selector: 'app-advisor',
@@ -14,6 +16,8 @@ import { CreditApi } from '../services/credit-api';
 })
 export class Advisor implements OnInit {
   private readonly api = inject(CreditApi);
+  private readonly accountsApi=inject(AccountsApi);private readonly profileApi=inject(ProfileApi);
+  readonly openingRequests=signal<ReviewOpening[]>([]);readonly kycRequests=signal<KycReview[]>([]);readonly reviewReason=signal('');readonly reviewBusy=signal('');readonly reviewError=signal('');
   readonly applications = signal<CreditApplication[]>([]);
   readonly loadState = signal<'loading' | 'ready' | 'error'>('loading');
   readonly from = signal('');
@@ -52,7 +56,12 @@ export class Advisor implements OnInit {
 
   ngOnInit(): void {
     void this.load();
+    void this.loadBankReviews();
   }
+
+  async loadBankReviews():Promise<void>{this.reviewError.set('');try{const [r,k]=await Promise.all([firstValueFrom(this.accountsApi.pendingForAdvisor()),firstValueFrom(this.profileApi.pendingKyc())]);this.openingRequests.set(r);this.kycRequests.set(k);}catch{this.reviewError.set('Impossible de charger les dossiers KYC et comptes.');}}
+  async decideOpening(item:ReviewOpening,status:'APPROVED'|'REJECTED'):Promise<void>{const reason=status==='REJECTED'?this.reviewReason().trim():'';if(status==='REJECTED'&&!reason){this.reviewError.set('Le motif de refus est obligatoire.');return;}if(!window.confirm(status==='APPROVED'?'Confirmer l’approbation et la création du compte ?':'Confirmer le refus de cette demande ?'))return;this.reviewBusy.set(item.id);try{await firstValueFrom(this.accountsApi.decideOpening(item.id,status,reason));this.reviewReason.set('');await this.loadBankReviews();}catch{this.reviewError.set('La décision de compte a échoué ou a déjà été prise.');}finally{this.reviewBusy.set('');}}
+  async decideKyc(item:KycReview,status:'VERIFIED'|'REJECTED'):Promise<void>{const reason=status==='REJECTED'?this.reviewReason().trim():'';if(status==='REJECTED'&&!reason){this.reviewError.set('Le motif de refus est obligatoire.');return;}if(!window.confirm(status==='VERIFIED'?'Confirmer la validation KYC ?':'Confirmer le refus KYC ?'))return;this.reviewBusy.set('kyc-'+item.id);try{await firstValueFrom(this.profileApi.decideKyc(item.id,status,reason));this.reviewReason.set('');await this.loadBankReviews();}catch{this.reviewError.set('La décision KYC a échoué ou a déjà été prise.');}finally{this.reviewBusy.set('');}}
 
   async load(): Promise<void> {
     this.loadState.set('loading');

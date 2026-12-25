@@ -4,6 +4,7 @@ export interface Account {
   createdAt?: string | Date;
   type?: string;
   customerID?: number;
+  accountNumber?:string; rib?:string; iban?:string; currency?:string; status?:string;
 }
 
 export enum RequestStatus {

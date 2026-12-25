@@ -2,6 +2,16 @@
   <header class="feature-header">
     <div><p class="eyebrow">ESPACE CONSEILLER · CRÉDIT</p><h1>Pilotage des demandes<span>.</span></h1><p>Suivez les dossiers déposés depuis Angular et Telegram, puis prenez une décision motivée.</p></div>
   </header>
+  <section class="panel advisor-panel bank-review" aria-labelledby="opening-review-title">
+    <div class="advisor-panel-head"><div><p class="eyebrow">IDENTITÉ ET COMPTES</p><h2 id="opening-review-title" class="section-title">Dossiers KYC en attente · {{kycRequests().length}}</h2></div><button class="button button-secondary" (click)="loadBankReviews()" [disabled]="!!reviewBusy()">Actualiser</button></div>
+    @if(reviewError()){<p class="form-error" role="alert">{{reviewError()}}</p>}
+    @if(!kycRequests().length){<p class="empty-state">Aucun dossier KYC en attente.</p>}
+    @for(k of kycRequests();track k.id){<article class="review-row"><div><strong>{{k.firstName}} {{k.lastName}}</strong><p>{{k.email}} · {{k.phoneNumber}} · {{k.dateOfBirth}}</p><small>{{k.identityDocumentType}} · document masqué</small></div><div class="review-actions"><button class="mini-button accept" (click)="decideKyc(k,'VERIFIED')" [disabled]="!!reviewBusy()">Valider</button><button class="mini-button reject" (click)="decideKyc(k,'REJECTED')" [disabled]="!!reviewBusy()">Refuser</button></div></article>}
+    <div class="advisor-panel-head"><div><p class="eyebrow">OUVERTURE DE COMPTE</p><h2 class="section-title">Demandes en attente · {{openingRequests().length}}</h2></div></div>
+    @if(!openingRequests().length){<p class="empty-state">Aucune demande d’ouverture en attente.</p>}
+    @for(r of openingRequests();track r.id){<article class="review-row"><div><strong>{{r.type==='CURRENT_ACCOUNT'?'Compte courant':'Compte épargne'}}</strong><p>{{r.currency}} · reçue le {{r.createdAt | date:'dd MMM yyyy'}}</p><small>Référence {{r.id}} · identité non affichée</small></div><div class="review-actions"><button class="mini-button accept" (click)="decideOpening(r,'APPROVED')" [disabled]="!!reviewBusy()">Accepter</button><button class="mini-button reject" (click)="decideOpening(r,'REJECTED')" [disabled]="!!reviewBusy()">Refuser</button></div></article>}
+    <label class="review-reason">Motif obligatoire en cas de refus<input [value]="reviewReason()" (input)="reviewReason.set($any($event.target).value)" maxlength="1000" placeholder="Motif du refus" /></label>
+  </section>
   <section class="advisor-stats" aria-label="Indicateurs des demandes" [attr.aria-busy]="loadState() === 'loading'">
     <article class="panel advisor-stat"><span class="stat-icon pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><div><p>En attente</p><strong>{{ loadState() === 'ready' ? pendingCount() : '—' }}</strong><span>Dossiers à traiter</span></div></article>
     <article class="panel advisor-stat"><span class="stat-icon accepted"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><div><p>Acceptées</p><strong>{{ loadState() === 'ready' ? acceptedCount() : '—' }}</strong><span>Décisions positives</span></div></article>

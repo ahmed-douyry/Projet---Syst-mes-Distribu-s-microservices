@@ -26,11 +26,11 @@
       <div class="hero-pattern" aria-hidden="true"></div>
       <div class="hero-top"><span class="hero-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span><span class="hero-kicker">VUE CONSOLIDÉE</span></div>
       <div class="hero-main">
-        <p>Solde total des comptes</p>
+        <p>Solde total des comptes <button type="button" class="row-action" (click)="balancesVisible.update(v=>!v)" [attr.aria-label]="balancesVisible()?'Masquer les soldes':'Afficher les soldes'"><i class="bi" [class.bi-eye]="balancesVisible()" [class.bi-eye-slash]="!balancesVisible()"></i></button></p>
         @if (loading()) {
           <span class="skeleton hero-skeleton" aria-label="Chargement du solde"></span>
         } @else {
-          <strong>{{ metrics()[0].value }}</strong>
+          <strong>{{ balancesVisible() ? metrics()[0].value : '••••••' }}</strong>
         }
         <span class="hero-unit">Unité fournie par le service bancaire</span>
       </div>
@@ -178,7 +178,7 @@
                       [class.negative-balance]="(account.balance ?? 0) < 0"
                     >
                       {{
-                        account.balance == null ? '—' : (account.balance | number: '1.2-2' : 'fr')
+                        !balancesVisible() ? '••••' : (account.balance == null ? '—' : (account.balance | number: '1.2-2' : 'fr'))
                       }}
                     </td>
                     <td class="muted">
@@ -268,11 +268,14 @@
       <h2>Détail du compte</h2>
       <p class="dialog-id">{{ account.id || 'Identifiant non renseigné' }}</p>
       <dl class="dialog-facts">
-        <div><dt>Solde</dt><dd>{{ account.balance == null ? '—' : (account.balance | number: '1.2-2' : 'fr') }}</dd></div>
+        <div><dt>Solde</dt><dd>{{ balancesVisible() ? (account.balance == null ? '—' : (account.balance | number: '1.2-2' : 'fr')) : '••••••' }}</dd></div>
         <div><dt>Type</dt><dd>{{ account.type || 'Non renseigné' }}</dd></div>
-        <div><dt>Client associé</dt><dd>{{ account.customerID == null ? '—' : '#' + account.customerID }}</dd></div>
+        <div><dt>Statut</dt><dd>{{ account.status || '—' }}</dd></div><div><dt>Devise</dt><dd>{{ account.currency || 'MAD' }}</dd></div><div><dt>Numéro</dt><dd>{{account.accountNumber||'—'}}</dd></div>
+        @if(account.rib){<div><dt>RIB</dt><dd>{{account.rib}} <button type="button" class="row-action" (click)="copyBankValue(account.rib)">Copier</button></dd></div>}
+        @if(account.iban){<div><dt>IBAN</dt><dd>{{account.iban}} <button type="button" class="row-action" (click)="copyBankValue(account.iban)">Copier</button></dd></div>}
         <div><dt>Ouvert le</dt><dd>{{ dateValue(account.createdAt) === null ? '—' : (account.createdAt | date: 'dd MMM yyyy' : undefined : 'fr') }}</dd></div>
       </dl>
+      @if(account.rib){<button class="button button-primary dialog-done" type="button" (click)="downloadRib(account)">Télécharger le RIB fictif PDF</button>}
       <button class="button button-secondary dialog-done" type="button" (click)="closeDetails()">Fermer</button>
     }
   </dialog>
