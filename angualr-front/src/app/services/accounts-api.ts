@@ -18,6 +18,8 @@ export class AccountsApi {
   list(): Observable<Account[]> {
     return this.http.get<Account[]>(environment.apiBaseUrl + '/EBANK-SERVICE/bankAccounts/mine');
   }
+  listForAdmin():Observable<Account[]>{return this.http.get<Account[]>(environment.apiBaseUrl+'/EBANK-SERVICE/bankAccounts');}
+  setAccountStatus(id:string,status:'ACTIVE'|'SUSPENDED'|'BLOCKED'|'CLOSED'):Observable<Account>{return this.http.patch<Account>(environment.apiBaseUrl+`/EBANK-SERVICE/bankAccounts/${encodeURIComponent(id)}/status`,{status});}
   myRequests(): Observable<AccountOpeningRequest[]> {
     return this.http.get<AccountOpeningRequest[]>(environment.apiBaseUrl + '/EBANK-SERVICE/account-requests/mine');
   }

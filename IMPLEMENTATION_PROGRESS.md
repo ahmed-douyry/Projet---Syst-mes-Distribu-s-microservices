@@ -12,6 +12,7 @@
 - [ ] Verify and harden automatic Azure CD workflow and documentation.
 - [x] Add initial adviser KYC and bank-opening review actions.
 - [x] Add client account details, balance masking, copy RIB/IBAN and PDF controls.
+- [x] Add an initial admin account supervision screen and admin-only account-status API.
 
 ## LOT 1 — opening workflow
 - Initial increment committed as `abe1cc4`: request entity, status/type enums, idempotency key, own-request list/cancel, adviser decision endpoint, post-approval account creation, fictitious `DEMO-MA-*` account number, numeric balance migration, legacy direct POST disabled.

@@ -2,7 +2,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import type Keycloak from 'keycloak-js';
 import { environment } from '../../environments/environment';
 
-export type BankRole = 'CLIENT' | 'CONSEILLER';
+export type BankRole = 'CLIENT' | 'CONSEILLER' | 'ADMIN';
 
 @Injectable({ providedIn: 'root' })
 export class AuthSession {
@@ -14,6 +14,7 @@ export class AuthSession {
   readonly roles = signal<readonly string[]>([]);
   readonly isClient = computed(() => this.roles().includes('CLIENT'));
   readonly isAdvisor = computed(() => this.roles().includes('CONSEILLER'));
+  readonly isAdmin = computed(() => this.roles().includes('ADMIN'));
 
   async init(): Promise<void> {
     if (!this.enabled) return;

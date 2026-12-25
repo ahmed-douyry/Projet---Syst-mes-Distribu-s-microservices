@@ -54,5 +54,11 @@ public class BankAccountController {
     public BankAccount saveBankAccount (@RequestBody BankAccount bankAccount){
         throw new ResponseStatusException(HttpStatus.GONE,"Direct account creation is disabled; use account opening requests");
     }
+    public record StatusUpdate(String status){}
+    @PatchMapping("/bankAccounts/{id}/status") public BankAccount setStatus(@AuthenticationPrincipal Jwt jwt,@PathVariable String id,@RequestBody StatusUpdate body){
+        if(jwt==null||!com.example.ebankservice.opening.OpeningController.roles(jwt).contains("ADMIN"))throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        if(!java.util.Set.of("ACTIVE","SUSPENDED","BLOCKED","CLOSED").contains(body.status()))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid status");
+        BankAccount account=accounts.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));account.setStatus(body.status());return accounts.save(account);
+    }
     private void advisor(Jwt jwt){if(jwt==null||java.util.Collections.disjoint(com.example.ebankservice.opening.OpeningController.roles(jwt),java.util.Set.of("CONSEILLER","ADMIN")))throw new ResponseStatusException(HttpStatus.FORBIDDEN);}
 }
