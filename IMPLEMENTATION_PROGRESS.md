@@ -33,7 +33,10 @@
 - Backend packages compile after these additions. Workflow YAML parses locally. Frontend tests first failed because the accounts API URL changed while its fixture expected the old URL. After aligning the fixture, rerun passed 23/23 tests across 11 files. Angular build also passes with existing CSS and initial-bundle budget warnings.
 - eBank and customer Maven test suites pass locally using H2 context tests; PostgreSQL Testcontainers/concurrency tests are not present yet.
 - Remaining within Lot A: persistent KYC/account decision history, outbox dispatcher/retries/notification integration, bank-request concurrency DB tests, account API tests, OpenAPI docs and interservice auth tests.
-- Remaining within Lot B: adviser/admin screens and decision actions, profile/account details and PDF controls in the UI, notifications, full design and e2e scenario.
+- Initial advisor UI now includes real KYC and bank-request pending lists, approval/refusal controls, required shared refusal reason and refresh; advisor component test was updated and passed.
+- Initial admin UI lists real bank accounts and supports admin-only status updates. The client account modal exposes RIB/IBAN copy and PDF download, plus balance masking.
+- Local role demo users are configurable by environment variables. Keycloak/Compose YAML and realm JSON parse locally.
+- Remaining within Lot B: account requests timeline, detailed counselor decision history and client notification center integration, admin rules/audit management, full design and e2e scenario.
 - Remaining within Lot C: PostgreSQL Testcontainers, E2E, compose migration test, harden CD credentials/environment setup, and successful test suite.
 
 ## LOTS 2–6
