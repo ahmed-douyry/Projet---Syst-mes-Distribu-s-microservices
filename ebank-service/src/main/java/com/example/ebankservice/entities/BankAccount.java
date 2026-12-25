@@ -1,6 +1,7 @@
 package com.example.ebankservice.entities;
 
 import com.example.ebankservice.models.Customer;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
@@ -20,7 +21,8 @@ public class BankAccount {
     private Date createdAt;
     private double balance;
     private String type ;
-    private  Long customerID;
+    @Column(name = "customer_id")
+    private Long customerID;
     @Transient
     private Customer customer;
 
