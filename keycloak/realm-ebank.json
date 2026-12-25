@@ -1,0 +1,71 @@
+{
+  "realm": "ebank",
+  "enabled": true,
+  "displayName": "eBank",
+  "registrationAllowed": true,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "loginTheme": "ebank",
+  "roles": {
+    "realm": [
+      { "name": "CLIENT", "description": "Client E-Bank" },
+      { "name": "CONSEILLER", "description": "Conseiller E-Bank" },
+      {
+        "name": "default-roles-ebank",
+        "description": "Rôles attribués à l'inscription locale",
+        "composite": true,
+        "composites": { "realm": ["CLIENT"] }
+      }
+    ]
+  },
+  "defaultRole": { "name": "default-roles-ebank", "composite": true },
+  "clients": [
+    {
+      "clientId": "ebank-angular",
+      "name": "eBank Angular",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "rootUrl": "http://localhost:4200"
+    }
+  ],
+  "users": [
+    {
+      "username": "client.demo",
+      "enabled": true,
+      "firstName": "Client",
+      "lastName": "Démo",
+      "email": "client.demo@example.test",
+      "emailVerified": true,
+      "realmRoles": ["CLIENT"],
+      "credentials": [{ "type": "password", "value": "ClientDemo#2026", "temporary": false }]
+    },
+    {
+      "username": "client.autre",
+      "enabled": true,
+      "firstName": "Autre",
+      "lastName": "Client",
+      "email": "client.autre@example.test",
+      "emailVerified": true,
+      "realmRoles": ["CLIENT"],
+      "credentials": [{ "type": "password", "value": "AutreClient#2026", "temporary": false }]
+    },
+    {
+      "username": "conseiller.demo",
+      "enabled": true,
+      "firstName": "Conseiller",
+      "lastName": "Démo",
+      "email": "conseiller.demo@example.test",
+      "emailVerified": true,
+      "realmRoles": ["CONSEILLER"],
+      "credentials": [{ "type": "password", "value": "ConseillerDemo#2026", "temporary": false }]
+    }
+  ]
+}

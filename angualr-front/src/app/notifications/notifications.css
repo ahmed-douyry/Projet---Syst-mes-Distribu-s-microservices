@@ -1,0 +1,16 @@
+:host { display: block; }
+.notification-panel { overflow: hidden; min-height: 220px; }
+.notification-panel .state-loader { padding: 24px; }
+.notification-list { list-style: none; padding: 0; margin: 0; }
+.notification-list li { display: flex; align-items: start; gap: 14px; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.notification-list li:last-child { border-bottom: 0; }
+.notification-icon { width: 35px; height: 35px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.notification-icon.rejected { background: var(--danger-soft); color: var(--danger); }
+.notification-content { flex: 1; min-width: 0; }
+.notification-content strong { font-size: 12px; font-weight: 800; }
+.notification-content p { margin: 5px 0 7px; color: var(--text-soft); font-size: 11px; line-height: 1.6; }
+.notification-content > span { color: var(--muted); }
+.notification-list time { color: var(--muted); font-size: 10px; white-space: nowrap; }
+@media (max-width: 640px) { .notification-list li { padding: 17px; } .notification-list time { margin-left: auto; white-space: normal; text-align: right; } }
+@media (max-width: 480px) { .notification-list li { flex-wrap: wrap; } .notification-list time { width: 100%; margin-left: 49px; text-align: left; } }
+.notification-actions { display: flex; gap: 9px; flex-wrap: wrap; }.notification-tabs { display: flex; gap: 6px; padding: 16px 20px; border-bottom: 1px solid var(--border); }.notification-tabs button { border: 1px solid var(--border); border-radius: 99px; padding: 7px 13px; background: var(--surface); color: var(--text-soft); cursor: pointer; font: inherit; font-size: 11px; }.notification-tabs button.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); font-weight: 800; }.notification-group h2 { margin: 0; padding: 16px 24px 4px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }.notification-list li.unread { background: var(--accent-soft); border-left: 3px solid var(--accent); }.notification-side { display: grid; justify-items: end; gap: 7px; }.read-button { border: 0; background: transparent; color: var(--accent); cursor: pointer; font-size: 10px; }.notification-side time { white-space: nowrap; }.notification-list li { align-items: center; }@media(max-width:600px){.notification-side{justify-items:start;margin-left:49px}.notification-list li{flex-wrap:wrap}.notification-content{min-width:calc(100% - 55px)}}

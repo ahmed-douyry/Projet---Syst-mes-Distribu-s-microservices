@@ -9,7 +9,9 @@ import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -21,9 +23,19 @@ public class BankAccountService {
         this.bankAccountRepository = bankAccountRepository;
         this.customerRestClient = customerRestClient;
     }
-    @McpTool(description = "get all Bank accounts")
+    @McpTool(description = "Get all bank accounts, including each account's associated customer details")
     public List<BankAccount> bankAccountList(){
-        return  bankAccountRepository.findAll();
+        List<BankAccount> accounts = bankAccountRepository.findAll();
+        Map<Long, Customer> customersById = new HashMap<>();
+        for (BankAccount account : accounts) {
+            Long customerId = account.getCustomerID();
+            if (customerId != null) {
+                account.setCustomer(customersById.computeIfAbsent(
+                        customerId,
+                        customerRestClient::getCustomerById));
+            }
+        }
+        return accounts;
     }
     @McpTool(description = "find a Bank account by its ID")
     public BankAccount findBankAccountById(@McpToolParam(description = "The ID of the Bank account to find") String id){

@@ -1,105 +1,53 @@
-# Frontend eBank
+# Refonte visuelle eBank
 
-## Direction visuelle
+## Direction artistique
 
-Une interface de gestion bancaire : navigation bleu encre, accents émeraude,
-surfaces sobres et données alignées pour faciliter la lecture. La page `/accounts`
-reste le point d’entrée métier ; `/` redirige vers cette page. Les liens de la
-sidebar pointent vers la vue et ses sections existantes.
+L’interface utilise un bleu encre pour la navigation et les surfaces de confiance, un vert jade pour les actions et un fond minéral clair pour séparer les niveaux d’information. Manrope sert aux titres et au texte ; IBM Plex Mono distingue les références et les chiffres techniques. La forme du symbole `e.` traverse l’application et Keycloak.
 
-## Architecture et réactivité
+Le [catalogue de 100 templates HTML](https://github.com/mmrahmanbappi/100-free-html-templates) a été parcouru par familles. Les modèles retenus pour l’application bancaire sont :
 
-- Composants standalone avec `ChangeDetectionStrategy.OnPush`.
-- Route comptes chargée à la demande ; service `AccountsApi` pour le GET existant.
-- RxJS et `switchMap` pour les requêtes, l’annulation et la reprise après erreur ;
-  `toSignal` pour exposer l’état à la vue et libérer la souscription à la destruction.
-- Signals pour les filtres, le tri, la pagination et le thème ; `computed` pour
-  les agrégats et la liste visible. Un `effect` applique et persiste le thème.
-- Cartes d’indicateurs réutilisables ; aucun ajout de bibliothèque de graphiques.
-- Tailwind CSS 4 via PostCSS ; les tokens CSS partagés portent les deux thèmes.
-  Bootstrap reste installé, mais ses CSS/JS globaux inutilisés ont été retirés
-  du bundle pour éviter les conflits. Les icônes Bootstrap sont conservées.
+| Template | Idée retenue | Adaptation eBank |
+| --- | --- | --- |
+| Lookout, Analytics Dashboard | Sidebar sombre et lecture rapide des KPI | Dashboard comptes et conseiller |
+| Orbit Admin, SaaS Admin Panel | Contraste clair/sombre, tables filtrables | Navigation, filtres et tableaux |
+| Tallybook, Finance Dashboard | Hiérarchie des montants et contexte financier | Solde vedette, références et statuts |
+| Mira, AI Chatbot | Espace de conversation aéré | Assistant bancaire |
+| Relay, SaaS Product | Surfaces sobres et accent vert | Formulaires et pages Keycloak |
 
-## Signal Forms
+Il s’agit d’une composition originale en composants Angular et CSS, sans copie d’un template HTML dans le projet.
 
-Version installée lors de l’analyse : Angular **21.2.25**. L’export
-`@angular/forms/signals` est disponible, mais l’API est **expérimentale en v21**.
-Le frontend existant ne contient aucun formulaire métier à migrer. Les filtres
-locaux ne nécessitent ni validation ni gestion de soumission : ils utilisent des
-Signals et des contrôles natifs étiquetés. Aucune API expérimentale n’est donc
-introduite dans ce parcours bancaire.
+## Design System
 
-Références :
-- https://v21.angular.dev/api/forms/signals/form
-- https://v21.angular.dev/tutorials/signal-forms
-- https://tailwindcss.com/docs/installation/framework-guides/angular
+`../design-system/tokens.css` est la source des couleurs, typographies, rayons, ombres et surfaces des modes clair et sombre. `src/design-system.css` contient les primitives communes : boutons, champs, cartes, badges, états vides, skeletons, dialogues et tableaux. `src/styles.css` porte le cadre global. Le script `../scripts/sync-keycloak-theme.mjs` copie les tokens et les polices nécessaires vers le thème Keycloak.
 
-## Données et comportements
+La barre latérale est rétractable et conserve son état local. Le menu mobile devient un panneau accessible avec bouton de fermeture. Les tables larges défilent dans leur propre zone ; les pages restent à la largeur de l’écran.
 
-L’endpoint reste `http://localhost:9999/EBANK-SERVICE/bankAccounts`.
-Les cinq champs de la liste initiale sont conservés. Les types TypeScript
-utilisent désormais les primitives `string` ; les dates JSON acceptent des chaînes.
-Aucune devise ni évolution historique n’est inventée : les indicateurs et la
-répartition se fondent exclusivement sur la réponse de l’API.
+## Parcours et données
 
-Recherche par compte, client ou type, filtre par type, tri sur compte/solde/date,
-pagination de huit lignes et export CSV de tous les résultats filtrés.
-L’export protège les cellules textuelles contre l’interprétation de formules.
-Le rafraîchissement redemande les données sans mutation métier.
+- `/accounts` conserve la lecture des comptes, les agrégats calculés sur la réponse API, la recherche, les filtres, le tri, la pagination et l’export CSV avec protection des cellules contre l’interprétation de formules.
+- `/bot` conserve les réponses SSE, le rendu Markdown assaini, les erreurs et l’historique de conversation de la session.
+- `/credit` valide montant et durée, montre un récapitulatif avant le dépôt et affiche l’historique avec statut et motif.
+- `/advisor` agrège les statuts et calcule le délai moyen depuis `createdAt` et `decidedAt`. Le filtre de dates est transmis à l’API ; la recherche, le statut et la pagination portent sur la réponse reçue. La décision exige un motif.
+- `/telegram` prépare la liaison par code temporaire et affiche le statut. `/notifications` expose les décisions reçues.
 
-## Accessibilité et vérification
+Les nouveaux parcours attendent le contrat API décrit dans le README racine. Les données de capture ont été interceptées dans Chromium ; aucune donnée factice n’est embarquée dans le frontend.
 
-Libellés explicites, lien d’évitement, régions sémantiques, tri annoncé par
-`aria-sort`, états annoncés, focus visible, menu mobile au clavier, table avec
-défilement horizontal et respect de `prefers-reduced-motion`. Le mode sombre
-suit initialement le système puis conserve le choix local lorsqu’il est possible.
-Ces améliorations ne constituent pas une certification de conformité WCAG.
+## Authentification
 
-Commandes depuis `angualr-front` :
+Le thème `../keycloak/themes/ebank/login` hérite de `keycloak.v2`, conserve les formulaires et actions natifs, puis adapte leurs styles et messages. Il couvre visuellement les écrans de connexion, inscription, mot de passe oublié et réinitialisation, vérification e-mail, OTP, informations et erreurs lorsque ces flux sont activés dans le realm. Le realm local active l’inscription et la réinitialisation ; la vérification e-mail et l’OTP demandent encore une configuration SMTP/flux Keycloak avant vérification fonctionnelle.
 
-```sh
-npm install
-npm run build
-npm test -- --watch=false
-npm start
-```
+En production, l’application initialise `keycloak-js` avec OIDC Authorization Code et PKCE S256, protège les routes et ajoute le jeton Bearer aux appels de la passerelle. En développement, l’authentification est désactivée pour travailler sur le frontend sans services de crédit. La sécurité effective doit être ajoutée aux API Spring : validation des jetons, autorisation par rôle et portée client.
 
-Le backend doit être lancé séparément pour une vérification intégrée des données.
+## Accessibilité et performances
 
-## Résultats de validation
+Les pages utilisent des en-têtes hiérarchisés, labels explicites, annonces d’erreur, focus visible, lien d’évitement, dialogues natifs, tables légendées et `prefers-reduced-motion`. Les routes sont chargées à la demande et `keycloak-js` est importé seulement lorsque l’authentification est activée. Le build initial est de 499 kB brut environ ; les styles des composants comptes, assistant et navigation déclenchent encore des avertissements du budget Angular de 4 kB. Une revue CSS supplémentaire pourra réduire leur taille sans retirer des états utiles.
 
-- Compilation de production réussie en conservant les budgets existants.
-- Dix tests passent après intégration du chat distant : agrégats, filtres combinés, tri/pagination, reprise API,
-  données vides/incomplètes, structure accessible et menu/thème.
-- Chromium : rendu inspecté à 1440, 768 et 390 px, clair et sombre ;
-  recherche, filtres, pagination, navigation au clavier et persistance du thème
-  vérifiés. Aucun débordement horizontal de la page aux largeurs testées.
-- Export téléchargé et relu : douze comptes sur cinq colonnes, dont un solde négatif.
-- Le backend local sur le port 9999 était indisponible : l’erreur réelle a été
-  vérifiée, puis les parcours avec données ont utilisé une interception réseau
-  dans le navigateur. Aucune donnée de démonstration n’est ajoutée au frontend.
-- Captures locales dans `output/playwright/` (hors versionnement).
+## Vérification observée
 
-## Intégration des commits distants avant publication
-
-La route `/bot`, les deux appels de chat et le service/intercepteur de chargement
-ajoutés sur `origin/master` sont conservés. La sidebar inclut l’assistant et
-le fil de navigation suit la route. Le chat conserve sa logique et reçoit des
-styles locaux compatibles avec les tokens du thème, sans réintroduire Bootstrap
-globalement. `ngx-markdown` est aligné sur la version 21 compatible avec Angular
-21 (la version 22 distante exige Angular 22). Les tests distants ont été corrigés
-pour fournir HttpClient et référencer le nom actuel `LoadingService`.
-Compilation sans avertissement et dix tests réussis après fusion.
-
-## Affichage Markdown de l’assistant
-
-Le parseur SSE spécifique au endpoint Spring préserve les espaces de fragments
-et les retours à la ligne à l’intérieur de chaque événement. Les événements
-incomplets sont différés. Des tests vérifient le DOM Markdown pendant la
-progression et à la fin de la réponse, ainsi que les erreurs et la désinfection
-HTML. Les styles `.assistant-markdown` sont globaux mais limités au contenu
-de l’assistant, car ce DOM est généré par ngx-markdown.
-
-Validation après correction : 17 tests réussis, compilation sans avertissement.
-La galerie versionnée se trouve dans `../docs/screenshots/`, avec les légendes
-et le contexte des données de démonstration dans le README racine.
+- `npm run build` : réussi, avec trois avertissements de budget CSS.
+- `npm test -- --watch=false` : 19 tests réussis.
+- Chromium : comptes, assistant, crédit et conseiller inspectés à 1440 px ; comptes, crédit, conseiller et connexion/inscription Keycloak inspectés à 390 px.
+- Le dashboard mobile a également été inspecté dans Firefox. Le thème de récupération du mot de passe Keycloak a été inspecté dans Chromium.
+- Le build de production a effectué une connexion et une déconnexion réelles avec le realm local ; l’import du rôle `CLIENT` par défaut a été vérifié.
+- Les routes de crédit et notifications n’ont pas de backend dans ce dépôt ; la vérification navigateur avec données a utilisé des réponses de contrôle. Les erreurs de connexion aux services absents ont aussi été observées.
+- La compatibilité Edge et Safari, la sécurité serveur et les flux e-mail/OTP restent à tester après intégration des services.

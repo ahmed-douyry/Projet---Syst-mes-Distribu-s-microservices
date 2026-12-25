@@ -4,10 +4,10 @@
     aria-labelledby="page-title"
   >
     <div>
-      <p class="eyebrow">VOTRE PORTEFEUILLE BANCAIRE</p>
+      <p class="eyebrow">TABLEAU DE BORD</p>
       <h1 id="page-title">Vue d’ensemble<span class="heading-dot">.</span></h1>
       <p class="page-description">
-        Vos comptes, vos soldes. Une vision d’ensemble pour mieux suivre l’essentiel.
+        Suivez vos comptes et retrouvez l’information utile, au même endroit.
       </p>
     </div>
     <button
@@ -21,18 +21,29 @@
     </button>
   </section>
 
-  <section
-    class="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 xl:grid-cols-4"
-    aria-label="Indicateurs du portefeuille"
-    [attr.aria-busy]="loading()"
-  >
-    @for (metric of metrics(); track metric.label) {
+  <section class="overview-grid" aria-label="Indicateurs du portefeuille" [attr.aria-busy]="loading()">
+    <article class="balance-hero">
+      <div class="hero-pattern" aria-hidden="true"></div>
+      <div class="hero-top"><span class="hero-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span><span class="hero-kicker">VUE CONSOLIDÉE</span></div>
+      <div class="hero-main">
+        <p>Solde total des comptes</p>
+        @if (loading()) {
+          <span class="skeleton hero-skeleton" aria-label="Chargement du solde"></span>
+        } @else {
+          <strong>{{ metrics()[0].value }}</strong>
+        }
+        <span class="hero-unit">Unité fournie par le service bancaire</span>
+      </div>
+      <div class="hero-bottom"><span><i class="bi bi-shield-check" aria-hidden="true"></i> Synthèse de votre portefeuille</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></div>
+    </article>
+    @for (metric of metrics().slice(1); track metric.label) {
       <app-metric-card
         [label]="metric.label"
         [value]="metric.value"
         [description]="metric.description"
         [icon]="metric.icon"
         [featured]="metric.featured"
+        [loading]="loading()"
       />
     }
   </section>
@@ -90,13 +101,17 @@
         </select>
       </div>
     </div>
-    <p class="sr-only" aria-live="polite">{{ exportMessage() }}</p>
+    @if (exportMessage()) {
+      <div class="export-toast" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{{ exportMessage() }}</div>
+    }
     @switch (state().status) {
       @case (requestStatus.LOADING) {
         <div class="table-state" role="status">
-          <span class="loading-dot"></span>
-          <h3>Chargement des comptes</h3>
-          <p>Récupération de votre portefeuille bancaire…</p>
+          <span class="sr-only">Chargement des comptes</span>
+          <span class="skeleton skeleton-line wide"></span>
+          <span class="skeleton skeleton-line"></span>
+          <span class="skeleton skeleton-line wide"></span>
+          <span class="skeleton skeleton-line"></span>
         </div>
       }
       @case (requestStatus.ERROR) {
@@ -143,6 +158,7 @@
                   </th>
                   <th scope="col">Type de compte</th>
                   <th scope="col">Client</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -181,6 +197,7 @@
                         >{{ account.customerID == null ? '—' : '#' + account.customerID }}</span
                       >
                     </td>
+                    <td class="action-cell"><button class="row-action" type="button" [attr.aria-label]="'Voir le détail du compte ' + (account.id || 'sans identifiant')" (click)="openDetails(account)"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></button></td>
                   </tr>
                 }
               </tbody>
@@ -241,4 +258,22 @@
     <i class="bi bi-info-circle" aria-hidden="true"></i>Les soldes sont affichés dans l’unité
     fournie par le service bancaire.
   </p>
+  <dialog #detailsDialog class="account-dialog" (close)="selectedAccount.set(null)">
+    @if (selectedAccount(); as account) {
+      <div class="dialog-heading">
+        <span class="dialog-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
+        <button class="dialog-close" type="button" aria-label="Fermer le détail" (click)="closeDetails()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </div>
+      <p class="eyebrow">FICHE COMPTE</p>
+      <h2>Détail du compte</h2>
+      <p class="dialog-id">{{ account.id || 'Identifiant non renseigné' }}</p>
+      <dl class="dialog-facts">
+        <div><dt>Solde</dt><dd>{{ account.balance == null ? '—' : (account.balance | number: '1.2-2' : 'fr') }}</dd></div>
+        <div><dt>Type</dt><dd>{{ account.type || 'Non renseigné' }}</dd></div>
+        <div><dt>Client associé</dt><dd>{{ account.customerID == null ? '—' : '#' + account.customerID }}</dd></div>
+        <div><dt>Ouvert le</dt><dd>{{ dateValue(account.createdAt) === null ? '—' : (account.createdAt | date: 'dd MMM yyyy' : undefined : 'fr') }}</dd></div>
+      </dl>
+      <button class="button button-secondary dialog-done" type="button" (click)="closeDetails()">Fermer</button>
+    }
+  </dialog>
 </div>

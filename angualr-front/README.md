@@ -1,32 +1,31 @@
 # Frontend eBank
 
-Interface Angular 21 et Tailwind CSS 4 pour consulter les comptes bancaires et interroger l’assistant IA.
+Frontend Angular 21 du dashboard, de l’assistant bancaire et des parcours de crédit du projet E-Bank. Le Design System est partagé avec le thème Keycloak via `../design-system/tokens.css`.
 
-## Captures d’écran
+## Pages
 
-La [galerie complète dans le README du projet](../README.md#aperçu-de-lapplication) présente les deux pages, leurs modes clair/sombre et leurs versions mobiles. Les captures utilisent des données de démonstration ; elles ne représentent pas des données bancaires réelles.
+| Route | Fonction |
+| --- | --- |
+| `/accounts` | Dashboard, consultation, recherche, filtres, tri, pagination et export CSV |
+| `/bot` | Assistant bancaire avec réponse SSE et Markdown |
+| `/credit` | Dépôt et suivi des demandes du client |
+| `/telegram` | Liaison du compte Telegram |
+| `/notifications` | Décisions reçues par le client |
+| `/advisor` | Indicateurs, filtres, pagination et décisions motivées |
 
-![Dashboard bancaire](../docs/screenshots/dashboard-desktop.png)
+Les pages d’erreur 403 et 404 sont personnalisées. Les rôles `CLIENT` et `CONSEILLER` guident la navigation et les routes ; le backend reste responsable de l’autorisation effective.
 
-![Assistant : tableau des clients avec mise en forme Markdown](../docs/screenshots/assistant-clients.png)
-
-## Démarrage
+## Démarrer et valider
 
 ```sh
-npm install
+npm ci
 npm start
-```
-
-Ouvrir `http://localhost:4200/accounts` ou `http://localhost:4200/bot`.
-La passerelle backend doit être accessible sur `http://localhost:9999`.
-
-## Validation
-
-```sh
 npm run build
 npm test -- --watch=false
 ```
 
-Compilation de production et 17 tests vérifiés. Le traitement SSE conserve les espaces, les retours à la ligne et la structure des tableaux Markdown. Les styles des réponses prennent en charge le mode sombre et les tableaux défilants sur mobile.
+La passerelle est configurée sur `http://localhost:9999`. Les routes de crédit et de notification attendent des services non présents dans ce dépôt. Le frontend affiche alors des états d’erreur avec action de reprise.
 
-Consulter [DESIGN.md](DESIGN.md) pour les détails d’architecture, de réactivité et d’accessibilité.
+Le build de développement désactive Keycloak pour prévisualiser les interfaces. Le build de production active l’authentification OIDC, PKCE S256 et le renouvellement du jeton. Les valeurs se trouvent dans `src/environments/`. Pour tester un build de production, lancer le realm local décrit dans le [README racine](../README.md#lancer-linterface).
+
+Voir [DESIGN.md](DESIGN.md) pour les inspirations, tokens, composants, comportements et limites de validation.

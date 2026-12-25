@@ -1,0 +1,59 @@
+@font-face{font-family:Manrope;src:url('../fonts/manrope-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url('../fonts/manrope-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Manrope;src:url('../fonts/manrope-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Manrope;src:url('../fonts/manrope-latin-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('../fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+html.login-pf,html.login-pf body{min-height:100%}
+html.login-pf body,body#keycloak-bg{margin:0;background:var(--canvas)!important;color:var(--text);font-family:Manrope,sans-serif;-webkit-font-smoothing:antialiased}
+body#keycloak-bg *{box-sizing:border-box}
+body#keycloak-bg :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.pf-v5-c-login{display:block!important;min-height:100vh;padding:0!important;background:var(--canvas)}
+.pf-v5-c-login__container{display:grid!important;width:100%!important;max-width:none!important;min-height:100vh;padding:0!important;grid-template-columns:minmax(310px,43%) minmax(0,1fr)!important;grid-template-areas:'header main'!important;gap:0!important}
+#kc-header{position:relative;grid-area:header;display:flex;flex-direction:column;align-items:flex-start;min-height:100vh;margin:0!important;padding:clamp(30px,4vw,62px);overflow:hidden;color:#f3fff9;background-color:#102a36;background-image:linear-gradient(180deg,rgb(6 25 34 / 48%) 0%,rgb(6 25 34 / 6%) 34%,rgb(6 25 34 / 28%) 56%,rgb(6 25 34 / 96%) 100%),url('../img/banking-lifestyle.webp');background-position:center;background-size:cover}
+#kc-header::before{content:'';position:absolute;left:clamp(30px,4vw,62px);bottom:clamp(205px,25vh,265px);width:48px;height:3px;border-radius:99px;background:#a9edc7;box-shadow:0 1px 15px rgb(169 237 199 / 38%)}
+#kc-header::after{content:'Votre banque,\A toujours à portée de main.';white-space:pre-line;position:absolute;z-index:1;left:clamp(30px,4vw,62px);right:35px;bottom:clamp(52px,8vh,100px);max-width:560px;color:#f5fffb;font-family:Georgia,'Times New Roman',serif;font-size:clamp(37px,4.1vw,64px);line-height:1.07;letter-spacing:-.045em;font-weight:400;text-shadow:0 2px 22px rgb(0 0 0 / 22%)}
+#kc-header-wrapper,div.kc-logo-text{position:relative;z-index:2;width:auto;height:auto;margin:0;padding-left:50px;background:none!important;color:#f7fffc!important;font-family:Manrope,sans-serif;font-size:27px;font-weight:800;text-transform:none;letter-spacing:-.07em;line-height:40px;text-align:left}
+#kc-header-wrapper::before{content:'e.';position:absolute;top:0;left:0;display:grid;place-items:center;width:39px;height:39px;padding-right:3px;border-radius:11px;background:#9de8bf;color:#0e302f;font-size:23px;letter-spacing:-.12em}
+#kc-header-wrapper::after{content:'.';color:#9de8bf}
+.pf-v5-c-login__main{grid-area:main;align-self:center;justify-self:center;width:min(490px,calc(100% - 48px))!important;max-width:none!important;margin:40px 0!important;padding:clamp(24px,3vw,38px)!important;border:1px solid var(--border)!important;border-radius:20px!important;background:var(--surface)!important;color:var(--text)!important;box-shadow:var(--shadow-md)!important}
+.pf-v5-c-login__main-header{display:flex!important;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:24px;padding:0!important;border:0!important;background:none!important}
+#kc-page-title{margin:0;color:var(--text);font-family:Georgia,'Times New Roman',serif;font-size:clamp(31px,3vw,39px);font-weight:400;letter-spacing:-.035em;line-height:1.12}
+#kc-page-title::before{content:'EBANK / ESPACE CLIENT';display:block;margin-bottom:13px;color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.15em;line-height:1.4}
+.pf-v5-c-login__main-body{padding:0!important;color:var(--text)}
+.pf-v5-c-form,.pf-v5-c-form__group,#kc-form{font-family:Manrope,sans-serif}
+.pf-v5-c-form__group-label,.pf-v5-c-form__label,label{color:var(--text-soft)!important;font-size:11px!important;font-weight:800!important}
+.pf-v5-c-form__label-required{color:var(--danger)}
+body#keycloak-bg input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='hidden']),body#keycloak-bg textarea,body#keycloak-bg select{min-height:46px;width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:9px;background:var(--input);color:var(--text);font-family:Manrope,sans-serif;font-size:13px;box-shadow:none}
+body#keycloak-bg input:focus,body#keycloak-bg textarea:focus,body#keycloak-bg select:focus{border-color:var(--accent);outline:2px solid var(--accent-line);outline-offset:1px}
+body#keycloak-bg input::placeholder{color:var(--muted);opacity:1}
+body#keycloak-bg input[type='checkbox'],body#keycloak-bg input[type='radio']{accent-color:var(--accent)}
+.pf-v5-c-form-control,.pf-v5-c-input-group{background:transparent;border:0;box-shadow:none}
+.pf-v5-c-input-group .pf-v5-c-form-control{border-radius:9px 0 0 9px}
+.pf-v5-c-button.pf-m-control{min-height:46px;border:1px solid var(--border-strong);border-radius:0 9px 9px 0;background:var(--surface-muted);color:var(--text)}
+#kc-form-buttons{margin-top:20px}
+body#keycloak-bg .pf-v5-c-button.pf-m-primary,body#keycloak-bg input[type='submit'],body#keycloak-bg button[type='submit']{min-height:46px;width:100%;padding:11px 16px;border:1px solid #087f62;border-radius:9px;background:#087f62;color:#fff;font-family:Manrope,sans-serif;font-size:12px;font-weight:800;box-shadow:0 7px 18px rgb(8 127 98 / 18%);cursor:pointer}
+body#keycloak-bg .pf-v5-c-button.pf-m-primary:hover,body#keycloak-bg input[type='submit']:hover,body#keycloak-bg button[type='submit']:hover{background:#066d54}
+body#keycloak-bg .pf-v5-c-button.pf-m-secondary,body#keycloak-bg .pf-v5-c-button.pf-m-tertiary{min-height:43px;border:1px solid var(--border-strong);border-radius:9px;background:var(--surface);color:var(--text);font-family:Manrope,sans-serif;font-size:12px;font-weight:800}
+body#keycloak-bg a{color:var(--accent);font-weight:700;text-decoration:none}
+body#keycloak-bg a:hover{text-decoration:underline}
+#kc-form-options,#kc-registration,#kc-info,#kc-social-providers,.pf-v5-c-login__main-footer{color:var(--muted);font-size:11px}
+#kc-form-options{margin:15px 0 6px}
+#kc-registration{margin-top:19px;padding-top:15px;border-top:1px solid var(--border)}
+.pf-v5-c-login__main-footer{padding:0!important;background:transparent!important}
+.pf-v5-c-login__main-footer-band,#kc-info-wrapper{padding:14px 0 0!important;background:transparent!important}
+#kc-social-providers{margin-top:20px}
+#kc-social-providers h2{color:var(--muted);font-size:11px;font-weight:700}
+.pf-v5-c-alert{margin:16px 0!important;padding:12px 14px;border-radius:9px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--text);box-shadow:none;font-size:11px;line-height:1.6}
+.pf-v5-c-alert.pf-m-danger{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+.pf-v5-c-alert.pf-m-warning{border-color:#d8b875;background:#fff4d9;color:#765a24}
+.pf-v5-c-alert__icon{color:inherit}
+.kc-feedback-text,.pf-v5-c-helper-text{font-size:11px;line-height:1.6}
+.kc-feedback-text.pf-m-error,.pf-v5-c-helper-text__item-text.pf-m-error{color:var(--danger)}
+#kc-page-title,#kc-form,#kc-info,#kc-registration,#kc-social-providers,.pf-v5-c-alert{overflow-wrap:anywhere}
+#kc-recovery-codes-list{columns:2;font-family:'IBM Plex Mono',monospace}
+#kc-code pre,#kc-totp-secret-qr-code{max-width:100%;overflow:auto}
+#kc-verify-email-form{margin:22px 0}
+#login-select-toggle{min-width:116px}
+@media(max-width:850px){.pf-v5-c-login__container{display:flex!important;flex-direction:column;min-height:100vh}#kc-header{min-height:145px;padding:24px;background-position:center 26%}#kc-header::before{display:none}#kc-header::after{display:none}.pf-v5-c-login__main{width:min(490px,calc(100% - 32px))!important;margin:28px auto!important}}
+@media(max-width:480px){#kc-header{min-height:105px;padding:17px 20px}#kc-header-wrapper{font-size:24px;line-height:38px}.pf-v5-c-login__main{width:calc(100% - 24px)!important;margin:16px auto 25px!important;padding:22px 18px!important}#kc-page-title{font-size:30px}body#keycloak-bg input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='hidden']),body#keycloak-bg textarea,body#keycloak-bg select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){body#keycloak-bg *,body#keycloak-bg *::before,body#keycloak-bg *::after{animation:none!important;transition:none!important}}

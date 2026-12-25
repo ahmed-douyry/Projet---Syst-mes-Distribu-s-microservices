@@ -1,0 +1,17 @@
+<div class="feature-page notifications-page">
+  <header class="feature-header"><div><p class="eyebrow">ESPACE CLIENT · INFORMATIONS</p><h1>Notifications<span>.</span></h1><p>{{ store.unread() }} notification{{ store.unread() > 1 ? 's' : '' }} non lue{{ store.unread() > 1 ? 's' : '' }}</p></div><div class="notification-actions"><button class="button button-secondary" type="button" (click)="store.load()">Actualiser</button><button class="button button-primary" type="button" (click)="store.markAllRead()" [disabled]="!store.unread()">Tout marquer comme lu</button></div></header>
+  <section class="panel notification-panel" aria-label="Centre de notifications">
+    <div class="notification-tabs" role="group" aria-label="Filtrer les notifications"><button type="button" [class.active]="tab() === 'all'" (click)="tab.set('all')">Toutes</button><button type="button" [class.active]="tab() === 'unread'" (click)="tab.set('unread')">Non lues</button><button type="button" [class.active]="tab() === 'read'" (click)="tab.set('read')">Lues</button></div>
+    @switch (store.state()) {
+      @case ('loading') { <div class="state-loader" role="status"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div> }
+      @case ('auth') { <div class="empty-state" role="alert"><h3>Session expirée</h3><p>Reconnectez-vous pour voir vos notifications.</p></div> }
+      @case ('forbidden') { <div class="empty-state" role="alert"><h3>Accès interdit</h3><p>Votre compte n’a pas accès à ces notifications.</p></div> }
+      @case ('network') { <div class="empty-state" role="alert"><h3>Connexion interrompue</h3><button class="button button-secondary" type="button" (click)="store.load()">Réessayer</button></div> }
+      @case ('unavailable') { <div class="empty-state" role="alert"><h3>Service indisponible</h3><button class="button button-secondary" type="button" (click)="store.load()">Réessayer</button></div> }
+      @default {
+        @if (visible().length) { @for (group of groups(); track group.label) { <div class="notification-group"><h2>{{ group.label }}</h2><ul class="notification-list">@for (item of group.items; track item.id) { <li [class.unread]="!item.readAt"><span class="notification-icon" [class.rejected]="item.decision === 'REJECTED'"><i class="bi" [class.bi-check2]="item.decision === 'ACCEPTED'" [class.bi-x-lg]="item.decision === 'REJECTED'"></i></span><div class="notification-content"><strong>{{ item.decision === 'ACCEPTED' ? 'Demande acceptée' : 'Demande refusée' }}</strong><p>{{ item.message }}</p><span class="mono">Réf. {{ item.reference }}</span></div><div class="notification-side"><time [attr.datetime]="item.createdAt" [title]="(item.createdAt | date: 'dd MMM yyyy à HH:mm' : undefined : 'fr') || ''">{{ elapsed(item.createdAt) }}</time><button type="button" class="mini-button" (click)="open(item)">Voir la demande</button>@if (!item.readAt) { <button type="button" class="read-button" (click)="store.markRead(item.id)">Marquer comme lue</button> }</div></li> }</ul></div> } }
+        @else { <div class="empty-state"><i class="bi bi-bell"></i><h3>Aucune notification</h3><p>Les décisions de crédit apparaîtront ici.</p></div> }
+      }
+    }
+  </section>
+</div>

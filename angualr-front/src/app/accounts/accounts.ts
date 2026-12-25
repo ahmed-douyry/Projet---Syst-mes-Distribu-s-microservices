@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, Subject, switchMap } from 'rxjs';
@@ -48,6 +48,8 @@ export class Accounts {
   readonly page = signal(1);
   readonly pageSize = 8;
   readonly exportMessage = signal('');
+  readonly selectedAccount = signal<Account | null>(null);
+  readonly detailsDialog = viewChild<ElementRef<HTMLDialogElement>>('detailsDialog');
   readonly accounts = computed(() => this.state().accounts);
   readonly loading = computed(() => this.state().status === RequestStatus.LOADING);
   readonly ready = computed(() => this.state().status === RequestStatus.SUCCESS);
@@ -165,6 +167,14 @@ export class Accounts {
   refresh(): void {
     this.exportMessage.set('');
     this.refreshTrigger.next();
+  }
+  openDetails(account: Account): void {
+    this.selectedAccount.set(account);
+    this.detailsDialog()?.nativeElement.showModal();
+  }
+  closeDetails(): void {
+    this.detailsDialog()?.nativeElement.close();
+    this.selectedAccount.set(null);
   }
   updateQuery(value: string): void {
     this.query.set(value);

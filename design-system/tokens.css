@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light;
+  --canvas: #f3f6f5;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #f8faf9;
+  --text: #142a33;
+  --text-soft: #3e5660;
+  --muted: #60747c;
+  --accent: #087f62;
+  --accent-strong: #07684f;
+  --accent-soft: #e6f5ed;
+  --accent-line: #bfe6d4;
+  --border: #e0e8e5;
+  --border-strong: #cad8d3;
+  --input: #ffffff;
+  --hover: #f1f7f4;
+  --nav: #102532;
+  --nav-raised: #1a3441;
+  --nav-line: #36505a;
+  --nav-text: #d7e7e7;
+  --nav-muted: #a9c0c3;
+  --hero: #153440;
+  --hero-text: #f6fffb;
+  --badge: #e5f5ed;
+  --danger: #b43e4c;
+  --danger-soft: #fff0f1;
+  --gold: #c9aa72;
+  --shadow-sm: 0 2px 8px rgb(18 49 47 / 4%);
+  --shadow-md: 0 18px 50px rgb(18 49 47 / 9%);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+}
+
+:root.dark,
+:root.pf-v5-theme-dark {
+  color-scheme: dark;
+  --canvas: #0d1a22;
+  --surface: #152630;
+  --surface-raised: #1b303a;
+  --surface-muted: #182d36;
+  --text: #edf7f5;
+  --text-soft: #d1e4e2;
+  --muted: #aac0c3;
+  --accent: #69d4aa;
+  --accent-strong: #8ce5bd;
+  --accent-soft: #1e463f;
+  --accent-line: #2c6554;
+  --border: #2e454d;
+  --border-strong: #47616a;
+  --input: #1b303a;
+  --hover: #213842;
+  --nav: #09171e;
+  --nav-raised: #142d36;
+  --nav-line: #31505a;
+  --nav-text: #e1efec;
+  --nav-muted: #acc3c4;
+  --hero: #15383f;
+  --hero-text: #f7fffc;
+  --badge: #1d493d;
+  --danger: #ff9aa8;
+  --danger-soft: #4b2631;
+  --gold: #e1c495;
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 8%);
+  --shadow-md: 0 18px 50px rgb(0 0 0 / 18%);
+}

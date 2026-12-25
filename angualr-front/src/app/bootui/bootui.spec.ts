@@ -26,6 +26,7 @@ describe('Bootui', () => {
   it('shouldRenderStreamedMarkdownAsATableWithoutLosingWhitespace', async () => {
     component.query.set('la liste des clients');
     component.askAgentStream();
+    expect(component.query()).toBe('');
     fixture.detectChanges();
     const request = http.expectOne(`${endpoint}?query=la%20liste%20des%20clients`);
     expect(request.request.reportProgress).toBe(true);
@@ -77,6 +78,7 @@ describe('Bootui', () => {
       'Réessayez',
     );
     expect(component.pending()).toBe(false);
+    component.query.set('clients');
     component.askAgentStream();
     fixture.detectChanges();
     http.expectOne(`${endpoint}?query=clients`).flush(encodeSpring('Réponse disponible'));

@@ -18,12 +18,11 @@ public class CustomerServiceApplication {
 	@Bean
 	CommandLineRunner commandLineRunner(CustomerService customerService){
 		return  args -> {
-            List<String> names = List.of("ahmed", "yazid", "hicham");
-			names.forEach(name->{
-				customerService.saveCustomer(Customer.builder().name(name)
-								.email(name+"@gmail.com")
-						.build());
-			});
+            List<Customer> demoCustomers = List.of(
+                    Customer.builder().name("Client Démo").email("client.demo@example.test").build(),
+                    Customer.builder().name("Autre Client").email("client.autre@example.test").build(),
+                    Customer.builder().name("hicham").email("hicham@gmail.com").build());
+            demoCustomers.forEach(customerService::saveCustomer);
 		};
 
 	}

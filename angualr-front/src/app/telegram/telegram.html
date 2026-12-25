@@ -1,0 +1,42 @@
+<div class="feature-page telegram-page" [class.chat-expanded]="expanded()">
+  <header class="feature-header"><div><p class="eyebrow">ESPACE CLIENT · TELEGRAM</p><h1>{{ status()?.linked ? 'Mon espace Telegram' : 'Relier Telegram' }}<span>.</span></h1><p>{{ status()?.linked ? 'Vos échanges avec l’assistant bancaire, dans un espace sécurisé.' : 'Associez votre compte Telegram à votre identité eBank.' }}</p></div></header>
+  <div class="feature-grid" [class.linked-grid]="status()?.linked">
+    <section class="panel feature-panel account-panel" aria-label="Compte Telegram">
+      @if (loading()) { <div class="state-loader" role="status"><span class="skeleton"></span><span class="skeleton"></span></div> }
+      @else if (status()?.linked) {
+        <div class="profile-top"><div class="profile-avatar">{{ (status()?.firstName || status()?.username || 'T').slice(0, 1).toUpperCase() }}</div><div><p class="eyebrow">COMPTE TELEGRAM</p><h2>{{ status()?.firstName }} {{ status()?.lastName }}</h2>@if (status()?.username) { <span class="handle">&#64;{{ status()?.username }}</span> }</div></div>
+        <span class="linked-badge"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Compte associé</span>
+        <dl class="account-facts"><div><dt>Associé le</dt><dd>{{ status()?.linkedAt | date: 'dd MMM yyyy à HH:mm' : undefined : 'fr' }}</dd></div><div><dt>Connexion</dt><dd>{{ connected() ? 'Flux eBank connecté' : 'Flux eBank déconnecté' }}</dd></div></dl>
+        <div class="telegram-alert-option"><div><strong>Alertes de décision</strong><span>Recevoir une alerte Telegram sans données bancaires sensibles.</span></div><button type="button" [attr.aria-pressed]="alertEnabled()" (click)="toggleAlerts()">{{ alertEnabled() ? 'Activées' : 'Désactivées' }}</button></div><div class="account-actions"><a class="button button-primary" [href]="botLink" target="_blank" rel="noopener noreferrer"><i class="bi bi-telegram" aria-hidden="true"></i>Ouvrir Telegram</a><button class="button button-secondary" type="button" (click)="load()">Actualiser</button><button class="unlink-button" type="button" (click)="confirmUnlink.set(true)">Dissocier le compte</button></div>
+      } @else {
+        <div class="feature-card-header"><h2>Liaison du compte</h2><span class="feature-card-icon"><i class="bi bi-telegram" aria-hidden="true"></i></span></div>
+        <p>Générez un code temporaire, puis envoyez-le au bot Telegram.</p>
+        <button class="button button-primary" type="button" (click)="issueCode()" [disabled]="issuing()">{{ issuing() ? 'Génération…' : 'Générer un code de liaison' }}</button>
+        @if (code(); as pairing) { <div class="pairing-code"><span>CODE TEMPORAIRE</span><strong class="mono">{{ pairing.code }}</strong><button class="mini-button" type="button" (click)="copyCode()">{{ copied() ? 'Copié' : 'Copier' }}</button><small>Valable jusqu’au {{ pairing.expiresAt | date: 'HH:mm' : undefined : 'fr' }}</small>@if (qrCode(); as qr) { <div class="pairing-qr"><img [src]="qr" alt="QR code pour ouvrir le bot Telegram" /><span>Scannez pour ouvrir le bot et transmettre le code.</span></div> }</div> }
+        @if (verificationMessage()) { <div class="feature-note verification-note" role="status">{{ verificationMessage() }}</div> }
+        <div class="link-actions"><a class="button button-secondary" [href]="botLink" target="_blank" rel="noopener noreferrer">Ouvrir le chatbot</a><button class="mini-button" type="button" (click)="load()">Vérifier la liaison</button></div>
+      }
+      @if (error()) { <div class="feature-alert error" role="alert">{{ error() }} @if (lastAttempt) { <button type="button" (click)="retry()">Réessayer</button> }</div> }
+    </section>
+    @if (status()?.linked) {
+      <section class="panel conversation-panel" aria-label="Conversation Telegram">
+        <div class="conversation-header"><div class="assistant-avatar">e<span>.</span></div><div class="conversation-identity"><h2>Assistant bancaire eBank</h2><span><i class="bi bi-telegram" aria-hidden="true"></i> {{ connected() ? 'Synchronisé' : 'Connexion interrompue' }}</span></div><div class="conversation-tools"><button type="button" (click)="searchOpen.set(!searchOpen())" aria-label="Rechercher"><i class="bi bi-search"></i></button><button type="button" (click)="loadMessages()" aria-label="Actualiser"><i class="bi bi-arrow-clockwise"></i></button><button type="button" (click)="expanded.set(!expanded())" aria-label="Agrandir la conversation"><i class="bi bi-arrows-fullscreen"></i></button></div></div>
+        @if (searchOpen()) { <input class="search-input" aria-label="Rechercher dans les messages" placeholder="Rechercher…" [ngModel]="search()" (ngModelChange)="search.set($event)" /> }
+        <div class="message-list" #messageList>
+          @if (hasOlder() && messages().length) { <button class="older-button" type="button" (click)="loadOlder()">Charger les messages précédents</button> }
+          @if (chatLoading()) { <div class="message-skeleton skeleton"></div><div class="message-skeleton skeleton"></div> }
+          @else if (!messages().length) { <div class="chat-empty"><i class="bi bi-chat-heart"></i><h3>Votre conversation commence ici</h3><p>Écrivez à l’assistant ou continuez depuis Telegram.</p></div> }
+          @for (message of messages(); track message.id; let index = $index) {
+            @if (showDate(index)) { <div class="date-divider">{{ dateLabel(message.createdAt) }}</div> }
+            @if (!search() || message.content.toLowerCase().includes(search().toLowerCase())) { <div class="message-row" [class.mine]="message.sender === 'USER'"><div class="bubble"><markdown [data]="message.content"></markdown><div class="message-meta"><span>{{ message.source === 'WEB' ? 'eBank' : 'Telegram' }} · {{ message.createdAt | date: 'HH:mm' }}</span><button type="button" (click)="copy(message.content)" aria-label="Copier le message"><i class="bi bi-copy"></i></button></div></div></div> }
+          }
+          @if (typing()) { <div class="typing-indicator">L’assistant rédige une réponse…</div> }
+        </div>
+        <button class="jump-latest" type="button" (click)="scrollToBottom()">Dernier message <i class="bi bi-arrow-down"></i></button><div class="composer"><div class="quick-suggestions">@for (suggestion of suggestions; track suggestion) { <button type="button" (click)="draft.set(suggestion)">{{ suggestion }}</button> }</div><div class="composer-input"><textarea rows="1" placeholder="Écrivez votre message…" aria-label="Message" [ngModel]="draft()" (ngModelChange)="draft.set($event)" (keydown)="onKeydown($event)"></textarea><button type="button" (click)="send()" [disabled]="!draft().trim() || sending()" aria-label="Envoyer"><i class="bi bi-send-fill"></i></button></div></div>
+      </section>
+    } @else {
+      <aside class="panel feature-panel how-panel"><p class="eyebrow">COMMENT ÇA MARCHE</p><h2>Deux étapes, une identité vérifiée.</h2><ol><li><span>01</span><div><strong>Depuis eBank</strong><p>Créez un code temporaire dans votre session connectée.</p></div></li><li><span>02</span><div><strong>Dans Telegram</strong><p>Communiquez ce code au bot pour lier votre compte.</p></div></li></ol></aside>
+    }
+  </div>
+  @if (confirmUnlink()) { <div class="confirm-backdrop" role="presentation"><div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><h2 id="confirm-title">Dissocier Telegram ?</h2><p>La synchronisation s’arrêtera immédiatement. Vos anciens messages ne seront plus affichés après une nouvelle liaison.</p><div><button class="button button-secondary" type="button" (click)="confirmUnlink.set(false)">Annuler</button><button class="button button-primary" type="button" (click)="unlink()">Dissocier</button></div></div></div> }
+</div>

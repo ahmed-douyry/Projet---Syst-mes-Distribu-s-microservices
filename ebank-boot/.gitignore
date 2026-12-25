@@ -1,5 +1,8 @@
 HELP.md
 target/
+telegram-chat.mv.db
+telegram-chat.lock.db
+telegram-chat.trace.db
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

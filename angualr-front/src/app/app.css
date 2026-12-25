@@ -1,30 +1,35 @@
+:host { display: block; min-height: 100vh; }
+.app-layout { min-height: 100vh; display: flex; }
+.workspace { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.workspace main { flex: 1; min-width: 0; }
 .workspace-header {
-  min-height: 80px;
-  padding: 20px 40px;
+  min-height: 82px;
+  padding: 17px clamp(24px, 3vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
-.workspace-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.workspace-footer {
-  margin: 0 40px;
-  padding: 24px 0;
-  border-top: 1px solid var(--border);
-}
-@media (max-width: 767px) {
-  .workspace-header {
-    min-height: 60px;
-    padding: 16px 20px;
-  }
-  .workspace-label {
-    display: none;
-  }
-  .workspace-footer {
-    margin: 0 20px;
-  }
-}
+.header-kicker { display: block; color: var(--accent); font-size: 9px; font-weight: 800; letter-spacing: .17em; margin-bottom: 7px; }
+.header-breadcrumb { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.header-breadcrumb strong { color: var(--text); font-weight: 800; }
+.header-breadcrumb i { font-size: 9px; }
+.header-actions { display: flex; align-items: center; gap: 14px; }
+.header-date { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
+.header-separator { height: 28px; border-left: 1px solid var(--border); margin: 0 4px; }
+.header-icon-button { width: 38px; height: 38px; border-radius: 10px; background: var(--surface-muted); border: 1px solid var(--border); color: var(--text); display: grid; place-items: center; }
+.header-icon-button:hover { background: var(--hover); }
+.header-account { display: flex; align-items: center; gap: 10px; padding: 5px 8px 5px 5px; background: var(--surface-muted); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 11px; font-weight: 700; }
+.header-account:hover { background: var(--hover); }
+.account-avatar { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+.header-account > i { color: var(--muted); }
+.header-login { min-height: 38px; padding: 8px 12px; }
+.workspace-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px clamp(24px, 3vw, 48px) 0; padding: 18px 0 22px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+@media (max-width: 1023px) { .app-layout { display: block; } .workspace-header { min-height: 70px; } }
+@media (max-width: 640px) { .workspace-header { padding: 12px 20px; } .header-date, .header-separator, .account-name { display: none; } .header-actions { gap: 8px; } .header-kicker { font-size: 8px; } .header-breadcrumb { font-size: 11px; } .workspace-footer { margin: 10px 20px 0; flex-wrap: wrap; } }
+.header-bell-wrap { position: relative; }.header-bell-wrap .header-icon-button { position: relative; }.bell-count { position: absolute; top: -5px; right: -6px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 99px; color: #123; background: #73e5ad; font-size: 9px; font-weight: 800; }.bell-menu { position: absolute; z-index: 90; right: 0; top: calc(100% + 9px); width: min(340px, calc(100vw - 30px)); padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 18px 50px #0002; }.bell-menu-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }.bell-menu-head button { border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 10px; }.bell-item { display: grid; gap: 3px; padding: 10px 5px; border-bottom: 1px solid var(--border); font-size: 10px; }.bell-item span { color: var(--text-soft); }.bell-item.unread { background: var(--accent-soft); }.bell-menu>a { display: block; margin-top: 10px; color: var(--accent); font-size: 11px; font-weight: 800; }.bell-menu>p { color: var(--muted); font-size: 11px; }
+.bell-item { width: 100%; border-right: 0; border-top: 0; border-left: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.bell-item time { color: var(--muted); font-size: 10px; }
+.bell-item:hover, .bell-item:focus-visible { background: var(--accent-soft); }

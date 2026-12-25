@@ -1,91 +1,73 @@
-<div class="mobile-bar flex items-center justify-between">
-  <a routerLink="/accounts" class="brand" aria-label="eBank — accueil"
-    ><span class="brand-symbol"><i class="bi bi-bank2" aria-hidden="true"></i></span>eBank<span
-      class="brand-period"
-      >.</span
-    ></a
-  >
-  <button
-    #menuButton
-    class="mobile-menu-button"
-    type="button"
-    (click)="toggleMenu()"
-    [attr.aria-expanded]="menuOpen()"
-    aria-controls="primary-navigation"
-    [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
-  >
+<div class="mobile-bar">
+  <a routerLink="/accounts" class="brand" aria-label="eBank — accueil">
+    <span class="brand-symbol">e<span>.</span></span><span class="brand-word">eBank<span>.</span></span>
+  </a>
+  <button #menuButton class="mobile-menu-button" type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="primary-navigation" [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'">
     <i class="bi" [class.bi-list]="!menuOpen()" [class.bi-x-lg]="menuOpen()" aria-hidden="true"></i>
   </button>
 </div>
+@if (menuOpen()) {
+  <button class="mobile-overlay" type="button" aria-label="Fermer la navigation" (click)="closeMenu()"></button>
+}
 <aside class="sidebar" [class.menu-open]="menuOpen()" (keydown.escape)="closeMenu()">
-  <a routerLink="/accounts" class="brand desktop-brand" aria-label="eBank — accueil"
-    ><span class="brand-symbol"><i class="bi bi-bank2" aria-hidden="true"></i></span>eBank<span
-      class="brand-period"
-      >.</span
-    ></a
-  >
+  <div class="sidebar-top">
+    <a routerLink="/accounts" class="brand desktop-brand" aria-label="eBank — accueil">
+      <span class="brand-symbol">e<span>.</span></span><span class="brand-word">eBank<span>.</span></span>
+    </a>
+    <button class="collapse-button" type="button" (click)="toggleCollapsed()" [attr.aria-label]="collapsed() ? 'Déployer la barre latérale' : 'Rétracter la barre latérale'" [attr.aria-expanded]="!collapsed()">
+      <i class="bi" [class.bi-layout-sidebar-inset]="!collapsed()" [class.bi-layout-sidebar-inset-reverse]="collapsed()" aria-hidden="true"></i>
+    </button>
+    <button class="drawer-close" type="button" aria-label="Fermer le menu" (click)="closeMenu()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
   <div class="workspace-switch">
-    <span class="workspace-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
-    <div><strong>Espace de gestion</strong><span>Banque & comptes</span></div>
+    <span class="workspace-icon"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span>
+    <div class="workspace-copy"><strong>Espace de gestion</strong><span>Console bancaire</span></div>
   </div>
   <nav id="primary-navigation" aria-label="Navigation principale">
-    <p class="nav-label">VOTRE ESPACE</p>
-    <a
-      class="sidebar-link"
-      routerLink="/accounts"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      (click)="menuOpen.set(false)"
-      ><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Vue d’ensemble</span
-      ><i class="bi bi-arrow-up-right nav-arrow" aria-hidden="true"></i
-    ></a>
-    <a
-      class="sidebar-link"
-      routerLink="/accounts"
-      fragment="accounts-table"
-      (click)="menuOpen.set(false)"
-      ><i class="bi bi-wallet2" aria-hidden="true"></i><span>Tous les comptes</span></a
-    >
-    <a
-      class="sidebar-link"
-      routerLink="/accounts"
-      fragment="distribution"
-      (click)="menuOpen.set(false)"
-      ><i class="bi bi-pie-chart" aria-hidden="true"></i><span>Répartition</span></a
-    >
-    <a
-      class="sidebar-link"
-      routerLink="/bot"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      (click)="menuOpen.set(false)"
-      ><i class="bi bi-chat-dots" aria-hidden="true"></i><span>Assistant bancaire</span></a
-    >
+    <p class="nav-label">VUE GÉNÉRALE</p>
+    <a class="sidebar-link" routerLink="/accounts" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" aria-label="Vue d’ensemble" title="Vue d’ensemble" (click)="menuOpen.set(false)">
+      <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Vue d’ensemble</span>
+    </a>
+    <a class="sidebar-link" routerLink="/accounts" fragment="accounts-table" aria-label="Comptes bancaires" title="Comptes bancaires" (click)="menuOpen.set(false)">
+      <i class="bi bi-wallet2" aria-hidden="true"></i><span>Comptes bancaires</span>
+    </a>
+    <a class="sidebar-link" routerLink="/bot" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Assistant bancaire" title="Assistant bancaire" (click)="menuOpen.set(false)">
+      <i class="bi bi-stars" aria-hidden="true"></i><span>Assistant bancaire</span>
+    </a>
+    @if (!auth.enabled || auth.isClient()) {
+      <p class="nav-label nav-group">ESPACE CLIENT</p>
+      <a class="sidebar-link" routerLink="/credit" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Mes demandes de crédit" title="Mes demandes de crédit" (click)="menuOpen.set(false)">
+        <i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Mes demandes</span>
+      </a>
+      <a class="sidebar-link" routerLink="/telegram" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Telegram" title="Telegram" (click)="menuOpen.set(false)">
+        <i class="bi bi-telegram" aria-hidden="true"></i><span>Telegram</span>
+      </a>
+      <a class="sidebar-link" routerLink="/notifications" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Notifications" title="Notifications" (click)="menuOpen.set(false)">
+        <i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span>@if (notifications.unread()) { <span class="nav-notification-count">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span> }
+      </a>
+    }
+    @if (!auth.enabled || auth.isAdvisor()) {
+      <p class="nav-label nav-group">CONSEILLER</p>
+      <a class="sidebar-link" routerLink="/advisor" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Suivi des crédits" title="Suivi des crédits" (click)="menuOpen.set(false)">
+        <i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Suivi des crédits</span>
+      </a>
+    }
   </nav>
   <div class="sidebar-bottom">
     <div class="sidebar-note">
-      <i class="bi bi-bank" aria-hidden="true"></i><strong>L’essentiel, en un regard.</strong>
-      <p>Retrouvez vos soldes et vos comptes dans un seul espace.</p>
+      <span class="note-spark"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+      <strong>Vos données, au bon endroit.</strong>
+      <p>Une vue claire pour agir avec confiance.</p>
     </div>
-    <button
-      class="theme-button"
-      type="button"
-      (click)="theme.toggle()"
-      [attr.aria-pressed]="theme.dark()"
-    >
-      <i
-        class="bi"
-        [class.bi-moon-stars]="!theme.dark()"
-        [class.bi-sun]="theme.dark()"
-        aria-hidden="true"
-      ></i
-      ><span>Mode sombre</span
-      ><span class="theme-switch" [class.enabled]="theme.dark()"><span></span></span>
+    <button class="theme-button" type="button" (click)="theme.toggle()" [attr.aria-pressed]="theme.dark()" [attr.aria-label]="theme.dark() ? 'Activer le mode clair' : 'Activer le mode sombre'">
+      <i class="bi" [class.bi-moon-stars]="!theme.dark()" [class.bi-sun]="theme.dark()" aria-hidden="true"></i>
+      <span>Mode sombre</span>
+      <span class="theme-switch" [class.enabled]="theme.dark()"><span></span></span>
     </button>
     <div class="sidebar-signature">
       <span class="signature-icon">e.</span>
-      <div><strong>eBank</strong><span>Gestion des comptes</span></div>
-      <i class="bi bi-shield-check" aria-hidden="true"></i>
+      <div><strong>eBank</strong><span>Gestion bancaire</span></div>
+      <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
     </div>
   </div>
 </aside>

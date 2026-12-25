@@ -1,68 +1,60 @@
 <section class="assistant-page" aria-labelledby="assistant-title">
   <div class="assistant-heading">
-    <p class="eyebrow">VOTRE ASSISTANT</p>
-    <h1 id="assistant-title">Assistant bancaire<span>.</span></h1>
-    <p class="muted">Posez votre question sur les clients et les comptes bancaires.</p>
-  </div>
-  <form class="assistant-form panel flex flex-col gap-3 sm:flex-row" (ngSubmit)="askAgentStream()">
-    <label class="sr-only" for="assistant-query">Votre question</label>
-    <input
-      id="assistant-query"
-      name="query"
-      type="text"
-      [ngModel]="query()"
-      (ngModelChange)="query.set($event)"
-      placeholder="Ex. : afficher la liste des clients"
-      autocomplete="off"
-      [disabled]="pending()"
-      required
-    />
-    <button type="submit" class="button button-primary" [disabled]="pending() || !query().trim()">
-      <i class="bi bi-send" aria-hidden="true"></i>{{ pending() ? 'Réponse en cours…' : 'Envoyer' }}
-    </button>
-  </form>
-  @if (response$ | async; as resp) {
-    <article
-      class="assistant-response panel"
-      [attr.aria-busy]="pending()"
-      aria-labelledby="response-title"
-    >
-      <header class="response-header flex items-center justify-between gap-3">
-        <h2 id="response-title">
-          <i class="bi bi-chat-square-text" aria-hidden="true"></i>Réponse de l’assistant
-        </h2>
-        @if (pending()) {
-          <span class="response-status" role="status"
-            ><span class="loading-dot" aria-hidden="true"></span>Génération en cours</span
-          >
-        }
-      </header>
-      @if (resp.type === 'error') {
-        <p class="response-error" role="alert">{{ resp.content }}</p>
-      } @else if (resp.content) {
-        <div
-          class="response-scroll"
-          role="region"
-          aria-label="Réponse et tableaux de l’assistant"
-          tabindex="0"
-        >
-          <markdown class="assistant-markdown" [data]="resp.content" />
-        </div>
-      } @else {
-        <p class="response-placeholder muted" role="status">
-          {{
-            pending()
-              ? 'L’assistant prépare votre réponse…'
-              : 'L’assistant n’a renvoyé aucun contenu. Vous pouvez reformuler votre question.'
-          }}
-        </p>
-      }
-    </article>
-  } @else {
-    <div class="assistant-empty">
-      <i class="bi bi-chat-dots" aria-hidden="true"></i>
-      <h2>Comment puis-je vous aider ?</h2>
-      <p class="muted">Recherchez un client ou demandez un récapitulatif des comptes.</p>
+    <div>
+      <p class="eyebrow">ASSISTANT INTELLIGENT</p>
+      <h1 id="assistant-title">Assistant bancaire<span>.</span></h1>
+      <p class="muted">Interrogez vos données clients et comptes en langage naturel.</p>
     </div>
-  }
+    <span class="assistant-label"><i class="bi bi-stars" aria-hidden="true"></i> Espace d’analyse</span>
+  </div>
+  <div class="chat-shell panel">
+    <div class="chat-topbar">
+      <span class="chat-avatar"><i class="bi bi-stars" aria-hidden="true"></i></span>
+      <div><strong>Assistant eBank</strong><span>Clients · Comptes · Analyse</span></div>
+      <span class="chat-topbar-icon"><i class="bi bi-three-dots" aria-hidden="true"></i></span>
+    </div>
+    <div class="chat-content">
+      @if (response$ | async; as resp) {
+        <div class="user-message"><span>Vous</span><p>{{ submittedQuery() }}</p></div>
+        <article class="assistant-response" [attr.aria-busy]="pending()" aria-labelledby="response-title">
+          <span class="response-avatar"><i class="bi bi-stars" aria-hidden="true"></i></span>
+          <div class="response-body">
+            <header class="response-header">
+              <h2 id="response-title">Assistant eBank</h2>
+              @if (pending()) { <span class="response-status" role="status"><span class="loading-dot" aria-hidden="true"></span>Réponse en cours</span> }
+            </header>
+            @if (resp.type === 'error') {
+              <p class="response-error" role="alert">{{ resp.content }}</p>
+            } @else if (resp.content) {
+              <div class="response-scroll" role="region" aria-label="Réponse et tableaux de l’assistant" tabindex="0">
+                <markdown class="assistant-markdown" [data]="resp.content" />
+              </div>
+            } @else {
+              <p class="response-placeholder muted" role="status">
+                {{ pending() ? 'L’assistant prépare votre réponse…' : 'L’assistant n’a renvoyé aucun contenu. Vous pouvez reformuler votre question.' }}
+              </p>
+            }
+          </div>
+        </article>
+      } @else {
+        <div class="assistant-empty">
+          <span class="empty-orbit"><i class="bi bi-stars" aria-hidden="true"></i></span>
+          <p class="eyebrow">BONJOUR</p>
+          <h2>Comment puis-je vous aider&nbsp;?</h2>
+          <p class="muted">Posez une question sur vos clients ou vos comptes. Les réponses proviennent du service bancaire.</p>
+          <div class="suggestions" aria-label="Questions suggérées">
+            <button type="button" (click)="useSuggestion('Afficher la liste des clients')"><i class="bi bi-people" aria-hidden="true"></i> Liste des clients <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+            <button type="button" (click)="useSuggestion('Afficher les comptes bancaires')"><i class="bi bi-wallet2" aria-hidden="true"></i> Comptes bancaires <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      }
+    </div>
+    <form class="assistant-form" (ngSubmit)="askAgentStream()">
+      <label class="sr-only" for="assistant-query">Votre question</label>
+      <i class="bi bi-chat-left-text composer-icon" aria-hidden="true"></i>
+      <input id="assistant-query" name="query" type="text" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Écrivez votre question…" autocomplete="off" [disabled]="pending()" required />
+      <button type="submit" class="button button-primary" [disabled]="pending() || !query().trim()" aria-label="Envoyer la question"><i class="bi bi-arrow-up" aria-hidden="true"></i><span>Envoyer</span></button>
+    </form>
+    <p class="composer-note">Les réponses peuvent être incomplètes. Vérifiez les données importantes avant toute décision.</p>
+  </div>
 </section>

@@ -1,22 +1,35 @@
 <a class="skip-link" href="#main-content">Aller au contenu principal</a>
-<div class="app-layout min-h-screen lg:flex">
+<div class="app-layout">
   <app-navbar />
-  <div class="workspace min-w-0 flex-1">
-    <header class="workspace-header flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 text-sm">
-        <span class="muted">Espace bancaire</span
-        ><i class="bi bi-chevron-right text-xs muted" aria-hidden="true"></i
-        ><span class="font-semibold">{{ sectionTitle() }}</span>
+  <div class="workspace">
+    <header class="workspace-header">
+      <div class="header-location">
+        <span class="header-kicker">ESPACE E-BANK</span>
+        <div class="header-breadcrumb"><span>Accueil</span><i class="bi bi-chevron-right" aria-hidden="true"></i><strong>{{ sectionTitle() }}</strong></div>
       </div>
-      <span class="workspace-label"
-        ><span class="status-dot" aria-hidden="true"></span> Gestion bancaire</span
-      >
+      <div class="header-actions">
+        <span class="header-date">{{ today }}</span>
+        <span class="header-separator" aria-hidden="true"></span>
+        @if (auth.isClient()) { <div class="header-bell-wrap"><button class="header-icon-button" type="button" aria-label="Notifications" [attr.aria-expanded]="notificationMenuOpen()" (click)="notificationMenuOpen.set(!notificationMenuOpen())"><i class="bi bi-bell" aria-hidden="true"></i>@if (notifications.unread()) { <span class="bell-count">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span> }</button>@if (notificationMenuOpen()) { <div class="bell-menu"><div class="bell-menu-head"><strong>Notifications</strong><button type="button" (click)="notifications.markAllRead()">Tout marquer comme lu</button></div>@for (item of notifications.items().slice(0, 5); track item.id) { <button class="bell-item" type="button" [class.unread]="!item.readAt" (click)="openNotification(item)"><strong>{{ item.decision === 'ACCEPTED' ? 'Demande acceptée' : 'Demande refusée' }}</strong><span>{{ item.message }}</span><time [attr.datetime]="item.createdAt">{{ item.createdAt | date: 'dd MMM yyyy à HH:mm' : undefined : 'fr' }}</time></button> } @empty { <p>Aucune notification</p> }<a routerLink="/notifications" (click)="notificationMenuOpen.set(false)">Voir toutes les notifications</a></div> }</div> }
+        <button class="header-icon-button" type="button" (click)="theme.toggle()" [attr.aria-label]="theme.dark() ? 'Activer le mode clair' : 'Activer le mode sombre'" [attr.aria-pressed]="theme.dark()">
+          <i class="bi" [class.bi-sun]="theme.dark()" [class.bi-moon-stars]="!theme.dark()" aria-hidden="true"></i>
+        </button>
+        @if (auth.enabled) {
+          @if (auth.authenticated()) {
+            <button class="header-account" type="button" (click)="auth.logout()" title="Se déconnecter" aria-label="Se déconnecter">
+              <span class="account-avatar">{{ auth.displayName().slice(0, 1).toUpperCase() || 'E' }}</span>
+              <span class="account-name">{{ auth.displayName() || 'Mon compte' }}</span>
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            </button>
+          } @else {
+            <button class="button button-primary header-login" type="button" (click)="auth.login()">Se connecter <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+          }
+        }
+      </div>
     </header>
     <main id="main-content" tabindex="-1"><router-outlet /></main>
-    <footer
-      class="workspace-footer flex flex-wrap items-center justify-between gap-2 text-xs muted"
-    >
-      <span>eBank · Espace de gestion</span><span>Une vision claire de vos comptes.</span>
+    <footer class="workspace-footer">
+      <span>© 2026 eBank</span><span>Une gestion bancaire claire et sécurisée.</span>
     </footer>
   </div>
 </div>

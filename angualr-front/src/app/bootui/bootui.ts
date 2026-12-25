@@ -5,6 +5,7 @@ import { catchError, filter, finalize, map, Observable, of, startWith } from 'rx
 import { AsyncPipe } from '@angular/common';
 import { MarkdownComponent } from 'ngx-markdown';
 import { parseSpringSse } from './spring-sse';
+import { environment } from '../../environments/environment';
 
 interface ChatResponse {
   type: 'sent' | 'download' | 'response' | 'error';
@@ -21,6 +22,7 @@ interface ChatResponse {
 export class Bootui {
   private readonly http = inject(HttpClient);
   readonly query = signal('');
+  readonly submittedQuery = signal('');
   readonly pending = signal(false);
   response$: Observable<ChatResponse> | null = null;
 
@@ -30,12 +32,17 @@ export class Bootui {
   askAgentStream(): void {
     this.ask(true);
   }
+  useSuggestion(question: string): void {
+    this.query.set(question);
+  }
 
   private ask(stream: boolean): void {
     const query = this.query().trim();
     if (!query || this.pending()) return;
+    this.submittedQuery.set(query);
+    this.query.set('');
     this.pending.set(true);
-    const url = `http://localhost:9999/EBANK-BOOT/${stream ? 'chatStream' : 'chat'}?query=${encodeURIComponent(query)}`;
+    const url = environment.apiBaseUrl + '/EBANK-BOOT/' + (stream ? 'chatStream' : 'chat') + '?query=' + encodeURIComponent(query);
     const response: Observable<ChatResponse> = stream
       ? this.http.get(url, { responseType: 'text', observe: 'events', reportProgress: true }).pipe(
           filter(

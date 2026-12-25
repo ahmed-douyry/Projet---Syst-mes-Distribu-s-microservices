@@ -1,0 +1,47 @@
+<div class="feature-page advisor-page">
+  <header class="feature-header">
+    <div><p class="eyebrow">ESPACE CONSEILLER · CRÉDIT</p><h1>Pilotage des demandes<span>.</span></h1><p>Suivez les dossiers déposés depuis Angular et Telegram, puis prenez une décision motivée.</p></div>
+  </header>
+  <section class="advisor-stats" aria-label="Indicateurs des demandes" [attr.aria-busy]="loadState() === 'loading'">
+    <article class="panel advisor-stat"><span class="stat-icon pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><div><p>En attente</p><strong>{{ loadState() === 'ready' ? pendingCount() : '—' }}</strong><span>Dossiers à traiter</span></div></article>
+    <article class="panel advisor-stat"><span class="stat-icon accepted"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><div><p>Acceptées</p><strong>{{ loadState() === 'ready' ? acceptedCount() : '—' }}</strong><span>Décisions positives</span></div></article>
+    <article class="panel advisor-stat"><span class="stat-icon rejected"><i class="bi bi-x-circle" aria-hidden="true"></i></span><div><p>Refusées</p><strong>{{ loadState() === 'ready' ? rejectedCount() : '—' }}</strong><span>Décisions motivées</span></div></article>
+    <article class="panel advisor-stat"><span class="stat-icon time"><i class="bi bi-clock-history" aria-hidden="true"></i></span><div><p>Délai moyen de décision</p><strong>{{ loadState() === 'ready' && averageDecisionHours() !== null ? (averageDecisionHours() | number: '1.1-1' : 'fr') + ' h' : '—' }}</strong><span>Demandes traitées</span></div></article>
+  </section>
+  <section class="panel advisor-panel" aria-labelledby="advisor-list-title">
+    <div class="advisor-panel-head"><div><p class="eyebrow">GESTION DES DOSSIERS</p><h2 id="advisor-list-title" class="section-title">Toutes les demandes</h2></div><button class="button button-secondary" type="button" (click)="load()" [disabled]="loadState() === 'loading'"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Actualiser</button></div>
+    <div class="advisor-filters">
+      <div class="form-field"><label for="period-from">Du</label><input id="period-from" type="date" [value]="from()" #fromInput /></div>
+      <div class="form-field"><label for="period-to">Au</label><input id="period-to" type="date" [value]="to()" #toInput /></div>
+      <button class="button button-primary" type="button" (click)="updatePeriod(fromInput.value, toInput.value)" [disabled]="!!fromInput.value && !!toInput.value && fromInput.value > toInput.value">Appliquer</button>
+      @if (fromInput.value && toInput.value && fromInput.value > toInput.value) { <span class="form-error">La date de fin doit suivre la date de début.</span> }
+    </div>
+    <div class="advisor-toolbar">
+      <label class="advisor-search"><i class="bi bi-search" aria-hidden="true"></i><span class="sr-only">Rechercher une référence, un client ou un canal</span><input type="search" placeholder="Référence, client, canal…" [value]="query()" #queryInput (input)="updateQuery(queryInput.value)" /></label>
+      <label class="advisor-select"><span class="sr-only">Filtrer par statut</span><select [value]="statusFilter()" #statusInput (change)="updateStatus(statusInput.value)"><option value="ALL">Tous les statuts</option><option value="PENDING">En attente</option><option value="ACCEPTED">Acceptées</option><option value="REJECTED">Refusées</option></select></label>
+    </div>
+    @switch (loadState()) {
+      @case ('loading') { <div class="state-loader" role="status" aria-label="Chargement des demandes"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div> }
+      @case ('error') { <div class="empty-state" role="alert"><i class="bi bi-cloud-slash" aria-hidden="true"></i><h3>Tableau de bord indisponible</h3><p>Le service de crédit ne répond pas. Réessayez dans quelques instants.</p><button class="button button-secondary" type="button" (click)="load()">Réessayer</button></div> }
+      @case ('ready') {
+        @if (filtered().length) {
+          <p class="table-scroll-hint"><i class="bi bi-arrows" aria-hidden="true"></i> Faites défiler le tableau pour voir la décision.</p>
+          <div class="data-table-wrap" role="region" aria-label="Demandes de crédit, défilement horizontal disponible" tabindex="0">
+            <table class="data-table"><caption class="sr-only">Demandes de crédit déposées par Angular et Telegram</caption><thead><tr><th scope="col">Référence</th><th scope="col">Client</th><th scope="col">Montant</th><th scope="col">Durée</th><th scope="col">Canal</th><th scope="col">Dépôt</th><th scope="col">Statut</th><th scope="col">Décision</th></tr></thead>
+            <tbody>@for (item of visible(); track item.reference) { <tr><td class="mono">{{ item.reference }}</td><td>{{ item.clientId || '—' }}</td><td>{{ item.amount | number: '1.2-2' : 'fr' }}</td><td>{{ item.durationMonths }} mois</td><td><span class="channel-badge"><i class="bi" [class.bi-telegram]="item.channel === 'TELEGRAM'" [class.bi-window]="item.channel === 'ANGULAR'" aria-hidden="true"></i>{{ item.channel === 'TELEGRAM' ? 'Telegram' : 'Angular' }}</span></td><td>{{ item.createdAt | date: 'dd MMM yyyy' : undefined : 'fr' }}</td><td><span class="status-badge" [class.pending]="item.status === 'PENDING'" [class.accepted]="item.status === 'ACCEPTED'" [class.rejected]="item.status === 'REJECTED'">{{ statusLabel(item.status) }}</span></td><td>@if (item.status === 'PENDING') { <span class="decision-actions"><button class="mini-button accept" type="button" [attr.aria-label]="'Accepter la demande ' + item.reference" (click)="openDecision(item, 'ACCEPTED')">Accepter</button><button class="mini-button reject" type="button" [attr.aria-label]="'Refuser la demande ' + item.reference" (click)="openDecision(item, 'REJECTED')">Refuser</button></span> } @else { <span class="muted">{{ item.decisionReason || 'Décision enregistrée' }}</span> }</td></tr> }</tbody></table>
+          </div>
+          <div class="advisor-footer"><span>{{ (currentPage() - 1) * pageSize + 1 }}–{{ ((currentPage() - 1) * pageSize + visible().length) }} sur {{ filtered().length }} demandes</span><nav aria-label="Pagination des demandes"><button class="mini-button" type="button" aria-label="Page précédente" (click)="page.set(currentPage() - 1)" [disabled]="currentPage() <= 1"><i class="bi bi-chevron-left" aria-hidden="true"></i></button><span>Page {{ currentPage() }} / {{ pageCount() }}</span><button class="mini-button" type="button" aria-label="Page suivante" (click)="page.set(currentPage() + 1)" [disabled]="currentPage() >= pageCount()"><i class="bi bi-chevron-right" aria-hidden="true"></i></button></nav></div>
+        } @else { <div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><h3>Aucune demande sur cette période</h3><p>Modifiez la période, la recherche ou le statut pour retrouver d’autres dossiers.</p></div> }
+      }
+    }
+  </section>
+  <dialog #decisionDialog class="dialog-panel" (cancel)="closeDecision()">
+    @if (selected(); as item) {
+      <p class="eyebrow">DÉCISION CONSEILLER</p><h2>{{ decision() === 'ACCEPTED' ? 'Accepter la demande' : 'Refuser la demande' }}</h2><p>La décision et son motif seront conservés pour la référence <span class="mono">{{ item.reference }}</span>.</p>
+      <dl><div><dt>Montant</dt><dd>{{ item.amount | number: '1.2-2' : 'fr' }}</dd></div><div><dt>Canal</dt><dd>{{ item.channel === 'TELEGRAM' ? 'Telegram' : 'Angular' }}</dd></div></dl>
+      <div class="form-field"><label for="decision-reason">Motif de la décision</label><textarea id="decision-reason" [formControl]="reason" placeholder="Expliquez votre décision…" [attr.aria-invalid]="reason.touched && (reason.invalid || reason.value.trim().length < 3)"></textarea>@if (reason.touched && (reason.invalid || reason.value.trim().length < 3)) { <span class="form-error">Saisissez un motif d’au moins trois caractères.</span> }</div>
+      @if (decisionError()) { <p class="form-error" role="alert">{{ decisionError() }}</p> }
+      <div class="form-actions"><button class="button button-secondary" type="button" (click)="closeDecision()">Annuler</button><button class="button button-primary" type="button" (click)="submitDecision()" [disabled]="deciding()">{{ deciding() ? 'Enregistrement…' : 'Confirmer la décision' }}</button></div>
+    }
+  </dialog>
+</div>

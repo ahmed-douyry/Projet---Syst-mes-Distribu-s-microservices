@@ -1,90 +1,91 @@
-# eBank — Gestion bancaire & assistant IA
+# eBank — interface bancaire et assistant IA
 
-Application bancaire composée de microservices Spring et d’un frontend Angular. Elle permet de consulter les comptes, d’explorer leurs soldes et d’interroger un assistant bancaire avec des réponses Markdown reçues en streaming.
+Application à microservices Spring avec frontend Angular. La refonte visuelle couvre le dashboard des comptes, l’assistant, les parcours de crédit client et conseiller, les notifications, la liaison Telegram et les écrans d’authentification Keycloak.
 
-## Aperçu de l’application
+Le document de référence est `Projet E-Bank - Suite.pdf`. Les parcours de crédit, Telegram et notifications sont préparés côté frontend ; leurs API, événements Kafka et contrôles de rôle côté serveur restent à réaliser pour achever le cahier des charges.
 
-Les captures ci-dessous montrent les deux pages disponibles : **comptes** (`/accounts`) et **assistant bancaire** (`/bot`), sur desktop et mobile, en clair et en sombre.
+## Aperçu de la refonte
 
-> Captures réalisées dans Chromium avec des données de démonstration et des réponses SSE simulées : le backend n’était pas joignable lors de la capture. Les noms, adresses `example.test` et montants sont illustratifs. Aucune donnée de démonstration n’est injectée dans le code de production.
+Captures Chromium avec réponses API de contrôle. Elles montrent l’interface et ne constituent pas une preuve d’intégration métier.
 
-### Dashboard — desktop
-
-Indicateurs calculés, répartition par type et liste des comptes avec recherche, filtres, tri, pagination et export CSV.
-
-![Dashboard bancaire en mode clair : indicateurs, répartition et tableau des comptes](docs/screenshots/dashboard-desktop.png)
-
-### Dashboard — mode sombre
-
-![Dashboard bancaire en mode sombre](docs/screenshots/dashboard-dark.png)
-
-### Assistant — accueil
-
-![Assistant bancaire avant la première question](docs/screenshots/assistant-empty.png)
-
-### Assistant — réponse des clients
-
-Les espaces et les retours à la ligne du flux sont conservés. Le Markdown devient un véritable tableau avec en-têtes, lignes et bordures.
-
-![Réponse de l’assistant : tableau des clients avec trois colonnes et des bordures](docs/screenshots/assistant-clients.png)
-
-### Assistant — réponse des comptes
-
-![Réponse de l’assistant : tableau des comptes bancaires](docs/screenshots/assistant-accounts.png)
-
-### Assistant — mode sombre
-
-![Tableau des comptes dans l’assistant en mode sombre](docs/screenshots/assistant-dark.png)
-
-### Versions mobiles
-
-Le menu est repliable. Les tableaux défilent horizontalement dans leur zone, sans élargir la page.
-
-| Dashboard | Assistant bancaire |
+| Dashboard | Crédit client |
 | --- | --- |
-| ![Dashboard sur un écran mobile de 390 pixels](docs/screenshots/dashboard-mobile.png) | ![Assistant en mode sombre sur un écran mobile de 390 pixels](docs/screenshots/assistant-mobile.png) |
+| ![Dashboard refondu](docs/screenshots/redesign-dashboard-desktop.png) | ![Parcours de crédit client](docs/screenshots/redesign-credit-desktop.png) |
 
-## Organisation
+| Conseiller | Authentification |
+| --- | --- |
+| ![Tableau de bord conseiller](docs/screenshots/redesign-advisor-desktop.png) | ![Connexion Keycloak personnalisée](docs/screenshots/redesign-keycloak-login.png) |
+
+L’[assistant](docs/screenshots/redesign-assistant-desktop.png) et le [dashboard mobile](docs/screenshots/redesign-dashboard-mobile.png) sont également disponibles.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Angular[Frontend Angular] --> Gateway[API Gateway]
+  Angular --> Keycloak[Keycloak / OIDC]
+  Gateway --> Accounts[Service comptes]
+  Gateway --> Assistant[Assistant IA]
+  Gateway -. API à développer .-> Credit[Service crédit]
+  Gateway -. API à développer .-> Notification[Service notification]
+  Credit -. événements à développer .-> Kafka[Kafka]
+  Kafka -. consommation à développer .-> Notification
+  Telegram[Bot Telegram existant] -. liaison et crédit à développer .-> Credit
+```
 
 | Dossier | Rôle |
 | --- | --- |
-| `angualr-front/` | Interface Angular 21, Tailwind CSS 4, Signals et Markdown |
-| `customer-service/` | Service clients |
-| `ebank-service/` | Service des comptes bancaires |
-| `ebank-boot/` | Assistant bancaire IA et endpoints de chat |
-| `gateway-service/` | Passerelle API |
-| `discovery-service/` | Découverte des services |
-| `docs/screenshots/` | Captures réelles du frontend avec les données de démonstration décrites ci-dessus |
+| `angualr-front/` | Angular 21, Design System, pages et contrat API |
+| `design-system/` | Tokens CSS communs au frontend et à Keycloak |
+| `keycloak/` | Thème de connexion et realm local de démonstration |
+| `ebank-service/`, `customer-service/` | Services comptes et clients existants |
+| `ebank-boot/` | Assistant IA et bot Telegram existants |
+| `gateway-service/`, `discovery-service/` | Passerelle et découverte existantes |
 
-## Lancer le frontend
-
-Prérequis : Node.js compatible avec Angular 21 et npm.
+## Lancer l’interface
 
 ```sh
 cd angualr-front
-npm install
+npm ci
 npm start
 ```
 
-Ouvrir [http://localhost:4200](http://localhost:4200). Les services backend doivent être démarrés séparément, avec la passerelle accessible sur `http://localhost:9999`.
+Ouvrir `http://localhost:4200`. Le build de développement laisse l’authentification désactivée pour inspecter les pages pendant l’implémentation des services. Le build de production active OIDC et attend Keycloak sur `http://localhost:8181`, realm `ebank`, et la passerelle sur `http://localhost:9999`. Adapter les fichiers `src/environments/` à l’environnement de déploiement.
 
-Endpoints utilisés par le frontend :
-
-- `GET /EBANK-SERVICE/bankAccounts`
-- `GET /EBANK-BOOT/chat?query=...`
-- `GET /EBANK-BOOT/chatStream?query=...`
-
-## Vérifications
-
-Depuis `angualr-front/` :
+Pour lancer le realm Keycloak local :
 
 ```sh
+export KC_ADMIN_PASSWORD='mot-de-passe-local-à-choisir'
+docker compose -f keycloak/compose.yml up -d
+```
+
+Le realm importe trois comptes de démonstration (`client.demo`, `client.autre`, `conseiller.demo`) avec des mots de passe définis dans `keycloak/realm-ebank.json`. L’inscription locale attribue le rôle `CLIENT` par défaut. Ce fichier est destiné au développement local ; remplacer les identifiants, les origines autorisées et la configuration de stockage avant tout déploiement.
+
+## Contrat des nouvelles API
+
+Les pages Angular attendent les routes suivantes via la passerelle :
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `POST` | `/CREDIT-SERVICE/api/credit-applications` | Déposer une demande de crédit |
+| `GET` | `/CREDIT-SERVICE/api/credit-applications/mine` | Historique du client connecté |
+| `GET` | `/CREDIT-SERVICE/api/credit-applications?from=&to=` | Tableau conseiller filtré par période |
+| `POST` | `/CREDIT-SERVICE/api/credit-applications/{reference}/decision` | Décision et motif du conseiller |
+| `GET` | `/CREDIT-SERVICE/api/telegram-link` | Statut de liaison du client |
+| `GET` | `/EBANK-BOOT/api/telegram/link` | Statut de liaison du compte Telegram |
+| `POST` | `/EBANK-BOOT/api/telegram/link-code` | Génération d’un code temporaire, JWT client requis |
+| `GET` | `/NOTIFICATION-SERVICE/api/notifications/mine` | Notifications du client |
+
+Les requêtes protégées portent un jeton Bearer en production. Le serveur doit vérifier le jeton, dériver l’identité client de celui-ci, restreindre les décisions au rôle `CONSEILLER` et interdire l’accès aux données des autres clients. Les interfaces ne remplacent pas ces contrôles serveur. Pour Telegram, le client génère un code depuis `/telegram`, puis envoie `/link CODE` à `@EbankAIAgent2026Bot` ou scanne le QR code. Les codes expirent après dix minutes et ne servent qu’une fois.
+
+## Vérification
+
+```sh
+cd angualr-front
 npm run build
 npm test -- --watch=false
 ```
 
-Dernière validation : **compilation de production sans avertissement et 17 tests réussis**. Les régressions du flux SSE sont couvertes : conservation des espaces, des paragraphes et des tableaux, fragments incomplets, progression cumulative, erreur réseau et rendu Markdown assaini.
+Dernière exécution : build réussi, **19 tests réussis**. Les contrôles visuels ont couvert Chromium à 1440 et 390 px, les parcours comptes, crédit, conseiller, assistant, et la connexion/inscription/récupération Keycloak. Le dashboard mobile a aussi été inspecté dans Firefox. La connexion et la déconnexion OIDC ont fonctionné avec le build de production et le realm local. Edge, Safari et l’intégration de bout en bout avec les nouveaux services restent à valider.
 
-Le navigateur a également vérifié les tableaux avec bordures et l’absence de débordement de page à 390 px.
-
-
+Voir [le guide frontend](angualr-front/README.md) et [les décisions de design](angualr-front/DESIGN.md).
