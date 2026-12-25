@@ -131,3 +131,26 @@ a { color: inherit; }
   .button, .page-button, th button { min-height: 44px; }
   .page-button { min-width: 44px; }
 }
+
+/* Advisor bank reviews and decision chart, scoped to the advisor route. */
+.advisor-page .review-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-top:1px solid var(--border)}
+.advisor-page .review-row p{margin:5px 0;color:var(--muted);font-size:12px}
+.advisor-page .review-row small,.advisor-page .decision-history time{color:var(--muted);font-size:11px}
+.advisor-page .review-actions{display:flex;gap:8px;flex-shrink:0}
+.advisor-page .review-reason{display:grid;gap:6px;margin:12px 24px 20px;color:var(--muted);font-size:12px}
+.advisor-page .review-reason input{padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--input);color:var(--text)}
+.advisor-page .bank-review .empty-state{padding:14px 24px}
+.advisor-page .decision-history{flex:1 0 100%;margin:0;padding:12px 12px 12px 32px;border-radius:10px;background:var(--surface-raised,#f5f8f9)}
+.advisor-page .decision-history li{margin:6px 0}
+.advisor-page .decision-history time{display:block}
+.advisor-page .advisor-panel h3{margin:18px 24px 8px}
+.advisor-page .decision-chart{margin-bottom:20px}
+.advisor-page .chart-caption{color:var(--muted);font-size:11px}
+.advisor-page .chart-bars{display:grid;gap:14px;padding:0 24px 24px}
+.advisor-page .chart-row{display:grid;grid-template-columns:90px 1fr 32px;align-items:center;gap:12px;color:var(--text-soft);font-size:11px}
+.advisor-page .bar-track{height:12px;overflow:hidden;border-radius:8px;background:var(--surface-raised,#edf2f3)}
+.advisor-page .decision-bar{display:block;height:100%;border-radius:8px;transition:width .25s ease}
+.advisor-page .decision-bar.pending{background:#c49125}.advisor-page .decision-bar.accepted{background:#128365}.advisor-page .decision-bar.rejected{background:#c34a56}
+.advisor-page .chart-row strong{text-align:right;color:var(--text)}
+@media(max-width:600px){.advisor-page .review-row{align-items:flex-start;flex-direction:column;padding:14px 18px}.advisor-page .review-reason{margin:12px 18px 20px}}
+@media(max-width:530px){.advisor-page .chart-bars{padding:0 18px 20px}.advisor-page .chart-row{grid-template-columns:78px 1fr 24px;gap:8px}.advisor-page .chart-caption{padding:0 18px 12px}}

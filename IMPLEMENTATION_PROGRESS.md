@@ -1,44 +1,60 @@
-# eBank implementation progress
+# eBank — état d'implémentation
 
-## Checklist
-- [x] Add account request/decision endpoints and persistence foundation.
-- [x] Add fictional Moroccan RIB/IBAN checksum generation and dedicated test.
-- [x] Add customer Keycloak subject profile and KYC persistence/API foundation.
-- [ ] Finish KYC unit/controller/security tests and account workflow tests.
-- [ ] Add transactional outbox, decision history, consumer idempotence and notifications.
-- [ ] Complete account owner APIs and Angular customer/adviser/admin workflows.
-- [x] Set light theme as first-visit default in Angular and Keycloak login.
-- [ ] Complete responsive/accessibility/UI validation and E2E tests.
-- [ ] Verify and harden automatic Azure CD workflow and documentation.
-- [x] Add initial adviser KYC and bank-opening review actions.
-- [x] Add client account details, balance masking, copy RIB/IBAN and PDF controls.
-- [x] Add an initial admin account supervision screen and admin-only account-status API.
-- [x] Add local-only Keycloak CLIENT_1, CLIENT_2, CONSEILLER and ADMIN demo identities with environment-injected passwords.
+Mise à jour : 25 décembre 2026. Ce fichier distingue le code présent, les contrôles exécutés et les vérifications externes qui nécessitent les secrets ou l'environnement Azure.
 
-## LOT 1 — opening workflow
-- Initial increment committed as `abe1cc4`: request entity, status/type enums, idempotency key, own-request list/cancel, adviser decision endpoint, post-approval account creation, fictitious `DEMO-MA-*` account number, numeric balance migration, legacy direct POST disabled.
-- Existing `ebank-service` test suite passed after this increment (2 tests).
-- Follow-up commits: `69bbb11` adds a partial unique index to prevent concurrent pending requests for one subject.
-- Commits `311fba7` and `eeaf907` add syntactically structured fictional Moroccan RIB/IBAN values (checksum validated) and a 1,000-identifier uniqueness/checksum unit test. `ebank-service` suite: 2 tests passed; dedicated identifier test passed after fixing the checksum mapping.
-- Also changed Angular `AccountsApi` with request/list/cancel methods, made new Angular visits default to light mode, set Keycloak login theme default to light, and added an automatic deploy trigger after successful GHCR publish. These are preliminary changes, not full lots.
-- Remaining: account-owner read API, integration/concurrency tests, event outbox, audit history entity, full request and account tests.
+## Grand lot A — backend et sécurité
 
-## Customer profile and KYC continuation
-- Added non-destructive V2 customer migration with Keycloak subject, personal/contact fields, document/KYC fields, timestamps, version and unique indexes.
-- Added profile creation keyed only by JWT `sub`, `/profile/me` get/update, KYC submission and adviser decision/pending endpoints. Sensitive document number is JSON-hidden; client DTOs do not expose KYC status mutation.
-- Account opening now checks profile completeness and `VERIFIED` KYC through the subject-bound customer eligibility endpoint on create and approval.
-- Customer service tests: 1 test passed (context load). No PostgreSQL concurrency integration test yet.
-- Added client-owned account list/detail and a generated PDF download for fictitious RIB values. Added an Angular profile/KYC/opening-request page and linked it in client navigation; Angular production build passes with budget warnings only.
-- Identity fields changing after KYC now reset status and clear stored document data. Customer email is deliberately not unique so an old profile with the same email is never silently reused or can block Keycloak-subject onboarding.
-- Backend packages compile after these additions. Workflow YAML parses locally. Frontend tests first failed because the accounts API URL changed while its fixture expected the old URL. After aligning the fixture, rerun passed 23/23 tests across 11 files. Angular build also passes with existing CSS and initial-bundle budget warnings.
-- eBank and customer Maven test suites pass locally using H2 context tests; PostgreSQL Testcontainers/concurrency tests are not present yet.
-- Remaining within Lot A: persistent KYC/account decision history, outbox dispatcher/retries/notification integration, bank-request concurrency DB tests, account API tests, OpenAPI docs and interservice auth tests.
-- Initial advisor UI now includes real KYC and bank-request pending lists, approval/refusal controls, required shared refusal reason and refresh; advisor component test was updated and passed.
-- Initial admin UI lists real bank accounts and supports admin-only status updates. The client account modal exposes RIB/IBAN copy and PDF download, plus balance masking.
-- Local role demo users are configurable by environment variables. Keycloak/Compose YAML and realm JSON parse locally.
-- Remaining within Lot B: account requests timeline, detailed counselor decision history and client notification center integration, admin rules/audit management, full design and e2e scenario.
-- Remaining within Lot C: PostgreSQL Testcontainers, E2E, compose migration test, harden CD credentials/environment setup, and successful test suite.
+- [x] Profil client lié exclusivement au `sub` Keycloak ; champs personnels, mise à jour, soumission KYC, décision conseiller et historique KYC.
+- [x] Éligibilité profil/KYC vérifiée à la demande d'ouverture puis à l'approbation.
+- [x] Demandes courant/épargne, états, annulation, refus motivé, historique persistant, idempotence et création du compte à solde zéro après approbation.
+- [x] RIB/IBAN marocains fictifs, checksum vérifié, unicité en base et PDF marqué comme inutilisable pour les paiements.
+- [x] API « mes comptes », détails/RIB protégés par propriété et anciennes créations directes désactivées.
+- [x] Limite et plafonds configurables ; verrouillage/idempotence et index PostgreSQL pour les courses concurrentes.
+- [x] Historique d'audit, Outbox transactionnelle, envoi asynchrone avec retries, jeton interservice et déduplication des notifications sur l'UUID d'événement.
+- [x] Statut KYC remis à `NOT_STARTED` après changement de données d'identité déterminantes ; pas de rapprochement automatique par email.
+- [x] Permissions CLIENT/CONSEILLER/ADMIN et endpoints OpenAPI présents. Les endpoints sensibles dérivent le propriétaire du JWT.
+- [x] Corrigé le transfert du JWT Feign dans les profils `development` et `prod` après le 401 découvert par Playwright.
+- [x] Corrigé la transition admin d'un ancien compte sans statut : audit `UNKNOWN` au lieu d'une `NullPointerException`.
+- [x] Retiré le runner local qui injectait quinze comptes bancaires aléatoires à chaque démarrage. Les comptes de démo viennent maintenant du workflow réel d'ouverture.
 
-## LOTS 2–6
-- In progress only: preliminary Angular API client, default light mode, Keycloak theme default, and CD workflow trigger. Need frontend views and adviser actions, broader Keycloak/security/event coverage, workflow validation and required production environment secrets/approval configuration.
-- No push or Azure deployment has been performed.
+## Grand lot B — Angular et expérience utilisateur
+
+- [x] Parcours client relié aux API : profil, KYC, demandes/timeline, comptes, solde, RIB/IBAN, PDF et notifications. L’ouverture de compte utilise maintenant un stepper de six étapes avec contrôle profil/KYC et acceptation du récapitulatif.
+- [x] Espace conseiller pour examiner/valider/refuser KYC et comptes, consulter le client autorisé, voir les historiques et visualiser un graphique dynamique des files et décisions API.
+- [x] Espace ADMIN pour comptes, statuts, paramètres, audit et événements en échec.
+- [x] Light Mode initial indépendant du système ; Dark Mode manuel persistant, navigation par rôle, états d'erreur/chargement et pages Keycloak harmonisées.
+- [x] Scénario Playwright multi-rôles idempotent mis à jour pour parcourir le stepper : 1 test E2E passé contre le build local actuel et les API déjà actives. Un proxy temporaire de test a servi le build et relayé les appels ; la redirection Keycloak ajoutée pour le port de test a été restaurée automatiquement.
+- [ ] Avertissements de budget CSS encore présents (adviser 4,22 kB ; Telegram 7,13 ; comptes 7,73 ; crédit 6,20 ; assistant 4,81 ; navbar 6,53, budget 4 kB). Ils ne sont pas masqués par une hausse artificielle du budget.
+
+## Grand lot C — qualité, Compose et CD
+
+- [x] Migrations Flyway PostgreSQL des profils/KYC, demandes, audits, règles et outbox.
+- [x] Tests Testcontainers PostgreSQL pour concurrence/limite, migrations et idempotence des notifications.
+- [x] Compose de développement évalué avec `docker compose config --quiet`; services frontend et passerelle répondent 200 après démarrage.
+- [x] Workflows `ci.yml`, `publish.yml` et `deploy.yml` analysés comme YAML valide. Le CD utilise le SHA complet après CI et publication réussies sur `main`, un environnement `production`, un verrou de concurrence et le script de santé/rollback.
+- [x] Scripts shell et Python vérifiés ; audit npm de production : aucune vulnérabilité (`npm audit --omit=dev --audit-level=critical`).
+- [x] Documentation de démarrage, événements, secrets, workflow et limites locales/production mise à jour.
+- [ ] Pas de déploiement Azure exécuté (consigne explicite). Les secrets SSH et l'approbation GitHub Environment `production` restent à configurer dans GitHub ; ce contrôle ne peut pas être vérifié dans le dépôt local.
+
+## Validation exécutée
+
+| Vérification | Résultat observé |
+| --- | --- |
+| `customer-service` Maven | 13 tests, 0 échec/erreur ; inclut PostgreSQL Testcontainers |
+| `ebank-service` Maven | 22 tests, 0 échec/erreur ; inclut 2 tests PostgreSQL de concurrence et les tests de propriété, PDF, double décision et statut hérité |
+| `ebank-boot` Maven | 46 tests, 0 échec/erreur ; inclut test PostgreSQL des notifications Outbox |
+| `gateway-service` Maven | 1 test, 0 échec/erreur |
+| `discovery-service` Maven | 1 test, 0 échec/erreur |
+| Angular | 31 tests répartis sur 15 fichiers, tous passés (dont stepper KYC et graphique conseiller) |
+| Angular production | Build réussi ; bundle initial 429,59 kB ; cinq avertissements CSS listés ci-dessus ; aucun avertissement sur le conseiller |
+| Playwright E2E | 1 scénario passé après l’ajout du stepper : rôles CLIENT/CONSEILLER/ADMIN, compte, notification, détail, PDF, refus, annulation, isolation CLIENT_2 et actions ADMIN. Build local servi sur un port de test avec proxy vers les API déjà actives. |
+| Compose / workflows / scripts | Configuration Compose validée précédemment ; trois workflows YAML lisibles ; `bash -n` et compilation Python réussis. Le daemon Docker ne répond pas actuellement à la socket locale, donc Compose n’a pas pu être reconstruit dans ce passage. |
+
+Le daemon Docker est indisponible dans l’environnement actuel (`/home/douyry/.docker/desktop/docker.sock` absent) ; l’E2E a donc utilisé les conteneurs API encore actifs et un serveur temporaire du build local, fermé après le test. Le profil H2 local de `ebank-service` est en mémoire et se réinitialise au redémarrage ; les tests de concurrence ci-dessus utilisent PostgreSQL, pas H2. Les conversations de `ebank-boot` restent dans `chat_dev`. Aucun push GitHub, pipeline distant, déploiement Azure ou création de ressource payante n'a été effectué.
+
+## Configuration externe restante
+
+- Créer/protéger l'environnement GitHub `production` avec approbateur obligatoire.
+- Configurer `SERVER_HOST`, `SERVER_USER`, `SERVER_HOST_KEY`, `SERVER_SSH_KEY` et l'accès serveur GHCR `read:packages`.
+- Définir `INTERNAL_EVENTS_TOKEN` identique pour les trois services concernés, unique à la production.
+- Préparer `.env` de production avec les URL, bases, mots de passe et intégrations nécessaires ; effectuer ensuite les validations Azure autorisées.

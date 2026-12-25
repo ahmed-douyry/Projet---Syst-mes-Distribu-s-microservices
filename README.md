@@ -2,7 +2,7 @@
 
 Application à microservices Spring avec frontend Angular. La refonte visuelle couvre le dashboard des comptes, l’assistant, les parcours de crédit client et conseiller, les notifications, la liaison Telegram et les écrans d’authentification Keycloak.
 
-Le document de référence est `Projet E-Bank - Suite.pdf`. Les parcours de crédit, Telegram et notifications sont préparés côté frontend ; leurs API, événements Kafka et contrôles de rôle côté serveur restent à réaliser pour achever le cahier des charges.
+Les parcours de profil/KYC, ouverture de compte, revue conseiller, supervision ADMIN, RIB PDF et notifications persistantes sont reliés aux services métier. Les événements sont persistés dans un Transactional Outbox puis livrés avec retry à `ebank-boot` par un endpoint interne protégé par jeton partagé. Compose ne contient pas de broker Kafka ; aucun broker n’est requis pour cette livraison HTTP.
 
 ## Aperçu de la refonte
 
@@ -25,12 +25,14 @@ flowchart LR
   Angular[Frontend Angular] --> Gateway[API Gateway]
   Angular --> Keycloak[Keycloak / OIDC]
   Gateway --> Accounts[Service comptes]
-  Gateway --> Assistant[Assistant IA]
-  Gateway -. API à développer .-> Credit[Service crédit]
-  Gateway -. API à développer .-> Notification[Service notification]
-  Credit -. événements à développer .-> Kafka[Kafka]
-  Kafka -. consommation à développer .-> Notification
-  Telegram[Bot Telegram existant] -. liaison et crédit à développer .-> Credit
+  Gateway --> Customers[Customer service · profil et KYC]
+  Gateway --> Assistant[Assistant IA et notifications]
+  Accounts --> CustomerEligibility[Éligibilité KYC via Feign et JWT transmis]
+  Accounts --> OutboxA[Outbox comptes]
+  Customers --> OutboxC[Outbox KYC]
+  OutboxA -->|jeton interne · retries| Notification[Notifications persistantes]
+  OutboxC -->|jeton interne · retries| Notification
+  Telegram[Bot Telegram existant] --> Assistant
 ```
 
 | Dossier | Rôle |
@@ -67,7 +69,9 @@ docker compose -f keycloak/compose.yml up -d
 
 Le realm importe trois comptes de démonstration (`client.demo`, `client.autre`, `conseiller.demo`) dont les mots de passe sont injectés via les variables `DEMO_*`. L’inscription locale attribue le rôle `CLIENT` par défaut. Ce fichier est destiné au développement local ; remplacer les identifiants, les origines autorisées et la configuration de stockage avant tout déploiement.
 
-Le realm local inclut aussi `CLIENT_1`, `CLIENT_2`, `CONSEILLER` et `ADMIN` pour les essais multi-rôles. Leurs mots de passe sont fournis par `DEMO_CLIENT_1_PASSWORD`, `DEMO_CLIENT_2_PASSWORD`, `DEMO_ADVISOR_PASSWORD` et `DEMO_ADMIN_PASSWORD`. Ces comptes et secrets sont réservés au Keycloak local ; `scripts/prepare-realm.py` les exclut de l’import de production.
+Le realm local inclut aussi `CLIENT_1`, `CLIENT_2`, `CONSEILLER` et `ADMIN` pour les essais multi-rôles. Leurs mots de passe sont fournis par `DEMO_CLIENT_1_PASSWORD`, `DEMO_CLIENT_2_PASSWORD`, `DEMO_ADVISOR_PASSWORD` et `DEMO_ADMIN_PASSWORD`. `scripts/start-dev.sh` génère un import Keycloak local ignoré par Git avec les mots de passe injectés, puis lance Compose. Ces comptes et secrets restent locaux ; `scripts/prepare-realm.py` les exclut de l’import de production.
+
+Pour démarrer tous les microservices avec ces comptes, compléter les variables locales dans `.env`, puis exécuter `scripts/start-dev.sh`. Groq, Telegram et Discord sont optionnels en développement ; les laisser vides désactive leurs appels externes. Les secrets de démo ne doivent jamais être réutilisés sur Azure.
 
 ## Contrat des nouvelles API
 
@@ -82,19 +86,31 @@ Les pages Angular attendent les routes suivantes via la passerelle :
 | `GET` | `/CREDIT-SERVICE/api/telegram-link` | Statut de liaison du client |
 | `GET` | `/EBANK-BOOT/api/telegram/link` | Statut de liaison du compte Telegram |
 | `POST` | `/EBANK-BOOT/api/telegram/link-code` | Génération d’un code temporaire, JWT client requis |
-| `GET` | `/NOTIFICATION-SERVICE/api/notifications/mine` | Notifications du client |
+| `GET` | `/EBANK-BOOT/api/notifications/mine` | Notifications du client |
+| `GET`, `PUT` | `/CUSTOMER-SERVICE/profile/me`, `/profile/me/kyc` | Profil authentifié, soumission KYC |
+| `GET` | `/CUSTOMER-SERVICE/profile/me/kyc/history` | Historique KYC du client |
+| `GET`, `POST` | `/CUSTOMER-SERVICE/kyc/pending`, `/customers/{id}/kyc/decision` | Revue conseiller |
+| `POST`, `GET` | `/EBANK-SERVICE/account-requests`, `/account-requests/mine` | Demandes du client |
+| `GET`, `POST` | `/EBANK-SERVICE/account-requests/pending`, `/account-requests/{id}/decision` | Revue conseiller |
+| `GET` | `/EBANK-SERVICE/bankAccounts/mine`, `/bankAccounts/mine/{id}/rib.pdf` | Comptes et RIB fictif du client |
+| `GET`, `PUT`, `PATCH` | `/EBANK-SERVICE/bankAccounts/admin/rules`, `/bankAccounts/{id}/status` | Règles et statuts ADMIN |
+| `GET` | `/EBANK-SERVICE/bankAccounts/admin/audit` | Audit des changements de statut ADMIN |
 
-Les requêtes protégées portent un jeton Bearer en production. Le serveur doit vérifier le jeton, dériver l’identité client de celui-ci, restreindre les décisions au rôle `CONSEILLER` et interdire l’accès aux données des autres clients. Les interfaces ne remplacent pas ces contrôles serveur. Pour Telegram, le client génère un code depuis `/telegram`, puis envoie `/link CODE` à `@EbankAIAgent2026Bot` ou scanne le QR code. Les codes expirent après dix minutes et ne servent qu’une fois.
+Les requêtes protégées portent un jeton Bearer. L’identité client est dérivée du JWT et les contrôles de rôle/propriété sont appliqués côté service. La création effective du compte suit une approbation conseiller et démarre à zéro. RIB, IBAN et numéros `DEMO-*` sont fictifs et ne peuvent servir à des paiements. Les migrations et l’outbox sont dans Flyway ; l’envoi d’événements est au moins une fois et la notification déduplique sur l’UUID stable d’événement.
 
 ## Vérification
 
 ```sh
+docker compose --env-file .env.example config --quiet
+bash -n scripts/deploy.sh
 cd angualr-front
 npm run build
 npm test -- --watch=false
 ```
 
-Dernière exécution : build réussi, **19 tests réussis**. Les contrôles visuels ont couvert Chromium à 1440 et 390 px, les parcours comptes, crédit, conseiller, assistant, et la connexion/inscription/récupération Keycloak. Le dashboard mobile a aussi été inspecté dans Firefox. La connexion et la déconnexion OIDC ont fonctionné avec le build de production et le realm local. Edge, Safari et l’intégration de bout en bout avec les nouveaux services restent à valider.
+Le parcours E2E Playwright utilise un environnement local complet et les quatre mots de passe de démonstration fournis par variables. Après `scripts/start-dev.sh`, charger les mêmes variables dans le shell puis, depuis `angualr-front/`, lancer `npm run test:e2e`. Le test attend que le service de comptes soit prêt et couvre profil/KYC, validation conseiller, compte, notification, RIB PDF, refus, annulation, isolation CLIENT_2 et actions ADMIN. Il ne contient aucun identifiant de production.
+
+Dernière validation locale : 31 tests Angular passent, le build de production réussit et le scénario E2E mis à jour passe avec les identités locales. Le build du frontend a été servi localement et testé contre les API déjà actives, car le daemon Docker ne répondait plus pour reconstruire Compose. Les résultats détaillés et cinq avertissements CSS restants figurent dans `IMPLEMENTATION_PROGRESS.md`.
 
 Voir [le guide frontend](angualr-front/README.md) et [les décisions de design](angualr-front/DESIGN.md).
 

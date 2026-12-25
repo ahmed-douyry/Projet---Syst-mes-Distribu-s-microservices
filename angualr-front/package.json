@@ -6,7 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:e2e": "playwright test",
+    "prebuild": "node scripts/generate-icon-subset.mjs",
+    "prestart": "node scripts/generate-icon-subset.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.8",
@@ -31,6 +34,7 @@
     "@angular/build": "^21.2.1",
     "@angular/cli": "^21.2.1",
     "@angular/compiler-cli": "^21.2.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/qrcode": "^1.5.6",
     "jsdom": "^28.0.0",
