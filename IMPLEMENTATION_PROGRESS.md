@@ -17,7 +17,7 @@
 - Follow-up commits: `69bbb11` adds a partial unique index to prevent concurrent pending requests for one subject.
 - Commits `311fba7` and `eeaf907` add syntactically structured fictional Moroccan RIB/IBAN values (checksum validated) and a 1,000-identifier uniqueness/checksum unit test. `ebank-service` suite: 2 tests passed; dedicated identifier test passed after fixing the checksum mapping.
 - Also changed Angular `AccountsApi` with request/list/cancel methods, made new Angular visits default to light mode, set Keycloak login theme default to light, and added an automatic deploy trigger after successful GHCR publish. These are preliminary changes, not full lots.
-- Remaining: profile/KYC checks (no KYC fields or subject-to-customer identity binding exists in current customer-service schema), account-owner read API, integration/concurrency tests, event outbox, audit history entity, full request and account tests.
+- Remaining: account-owner read API, integration/concurrency tests, event outbox, audit history entity, full request and account tests.
 
 ## Customer profile and KYC continuation
 - Added non-destructive V2 customer migration with Keycloak subject, personal/contact fields, document/KYC fields, timestamps, version and unique indexes.
