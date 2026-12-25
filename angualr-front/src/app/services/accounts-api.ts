@@ -15,7 +15,7 @@ export class AccountsApi {
   private readonly http = inject(HttpClient);
 
   list(): Observable<Account[]> {
-    return this.http.get<Account[]>(environment.apiBaseUrl + '/EBANK-SERVICE/bankAccounts');
+    return this.http.get<Account[]>(environment.apiBaseUrl + '/EBANK-SERVICE/bankAccounts/mine');
   }
   myRequests(): Observable<AccountOpeningRequest[]> {
     return this.http.get<AccountOpeningRequest[]>(environment.apiBaseUrl + '/EBANK-SERVICE/account-requests/mine');
@@ -26,4 +26,5 @@ export class AccountsApi {
   cancelRequest(id: string): Observable<AccountOpeningRequest> {
     return this.http.post<AccountOpeningRequest>(environment.apiBaseUrl + `/EBANK-SERVICE/account-requests/${encodeURIComponent(id)}/cancel`, {});
   }
+  ribPdf(id:string):Observable<Blob>{return this.http.get(environment.apiBaseUrl+`/EBANK-SERVICE/bankAccounts/mine/${encodeURIComponent(id)}/rib.pdf`,{responseType:'blob'});}
 }

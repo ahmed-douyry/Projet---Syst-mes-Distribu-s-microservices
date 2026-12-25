@@ -31,6 +31,11 @@
     <a class="sidebar-link" routerLink="/accounts" fragment="accounts-table" aria-label="Comptes bancaires" title="Comptes bancaires" (click)="menuOpen.set(false)">
       <i class="bi bi-wallet2" aria-hidden="true"></i><span>Comptes bancaires</span>
     </a>
+    @if (auth.hasRole('CLIENT')) {
+      <a class="sidebar-link" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Profil et demandes" title="Profil et demandes" (click)="menuOpen.set(false)">
+        <i class="bi bi-person-vcard" aria-hidden="true"></i><span>Profil et demandes</span>
+      </a>
+    }
     <a class="sidebar-link" routerLink="/bot" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Assistant bancaire" title="Assistant bancaire" (click)="menuOpen.set(false)">
       <i class="bi bi-stars" aria-hidden="true"></i><span>Assistant bancaire</span>
     </a>

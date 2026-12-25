@@ -24,6 +24,8 @@
 - Added profile creation keyed only by JWT `sub`, `/profile/me` get/update, KYC submission and adviser decision/pending endpoints. Sensitive document number is JSON-hidden; client DTOs do not expose KYC status mutation.
 - Account opening now checks profile completeness and `VERIFIED` KYC through the subject-bound customer eligibility endpoint on create and approval.
 - Customer service tests: 1 test passed (context load). No PostgreSQL concurrency integration test yet.
+- Added client-owned account list/detail and a generated PDF download for fictitious RIB values. Added an Angular profile/KYC/opening-request page and linked it in client navigation; Angular production build passes with budget warnings only.
+- Identity fields changing after KYC now reset status and clear stored document data. Customer email is deliberately not unique so an old profile with the same email is never silently reused or can block Keycloak-subject onboarding.
 
 ## LOTS 2–6
 - In progress only: preliminary Angular API client, default light mode, Keycloak theme default, and CD workflow trigger. Need frontend views and adviser actions, broader Keycloak/security/event coverage, workflow validation and required production environment secrets/approval configuration.

@@ -12,5 +12,5 @@ spring:
                 allowedOrigins:
                   - ${APP_PUBLIC_ORIGIN}
                 allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
-                allowedHeaders: [Authorization, Content-Type, Accept, Last-Event-ID]
+                allowedHeaders: [Authorization, Content-Type, Accept, Last-Event-ID, Idempotency-Key]
                 allowCredentials: false

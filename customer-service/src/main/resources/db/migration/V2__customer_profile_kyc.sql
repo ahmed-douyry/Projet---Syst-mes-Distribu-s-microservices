@@ -12,4 +12,3 @@ ALTER TABLE customer ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DE
 ALTER TABLE customer ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
 ALTER TABLE customer ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_customer_keycloak_subject ON customer(keycloak_subject) WHERE keycloak_subject IS NOT NULL;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_customer_email ON customer(email) WHERE email IS NOT NULL;
