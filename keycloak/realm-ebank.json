@@ -14,6 +14,7 @@
     "realm": [
       { "name": "CLIENT", "description": "Client E-Bank" },
       { "name": "CONSEILLER", "description": "Conseiller E-Bank" },
+      { "name": "ADMIN", "description": "Administrateur E-Bank" },
       {
         "name": "default-roles-ebank",
         "description": "Rôles attribués à l'inscription locale",
@@ -66,6 +67,22 @@
       "emailVerified": true,
       "realmRoles": ["CONSEILLER"],
       "credentials": [{ "type": "password", "value": "${DEMO_ADVISOR_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "CLIENT_1", "enabled": true, "firstName": "Client", "lastName": "Un", "email": "client1@example.test", "emailVerified": true, "realmRoles": ["CLIENT"],
+      "credentials": [{ "type": "password", "value": "${DEMO_CLIENT_1_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "CLIENT_2", "enabled": true, "firstName": "Client", "lastName": "Deux", "email": "client2@example.test", "emailVerified": true, "realmRoles": ["CLIENT"],
+      "credentials": [{ "type": "password", "value": "${DEMO_CLIENT_2_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "CONSEILLER", "enabled": true, "firstName": "Conseiller", "lastName": "Démo", "email": "advisor@example.test", "emailVerified": true, "realmRoles": ["CONSEILLER"],
+      "credentials": [{ "type": "password", "value": "${DEMO_ADVISOR_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "ADMIN", "enabled": true, "firstName": "Admin", "lastName": "Démo", "email": "admin@example.test", "emailVerified": true, "realmRoles": ["ADMIN"],
+      "credentials": [{ "type": "password", "value": "${DEMO_ADMIN_PASSWORD}", "temporary": false }]
     }
   ]
 }

@@ -59,10 +59,15 @@ export KC_ADMIN_PASSWORD='mot-de-passe-local-à-choisir'
 export DEMO_CLIENT_PASSWORD='mot-de-passe-client-local'
 export DEMO_OTHER_PASSWORD='mot-de-passe-autre-client-local'
 export DEMO_ADVISOR_PASSWORD='mot-de-passe-conseiller-local'
+export DEMO_CLIENT_1_PASSWORD='mot-de-passe-local-client-1'
+export DEMO_CLIENT_2_PASSWORD='mot-de-passe-local-client-2'
+export DEMO_ADMIN_PASSWORD='mot-de-passe-admin-local'
 docker compose -f keycloak/compose.yml up -d
 ```
 
 Le realm importe trois comptes de démonstration (`client.demo`, `client.autre`, `conseiller.demo`) dont les mots de passe sont injectés via les variables `DEMO_*`. L’inscription locale attribue le rôle `CLIENT` par défaut. Ce fichier est destiné au développement local ; remplacer les identifiants, les origines autorisées et la configuration de stockage avant tout déploiement.
+
+Le realm local inclut aussi `CLIENT_1`, `CLIENT_2`, `CONSEILLER` et `ADMIN` pour les essais multi-rôles. Leurs mots de passe sont fournis par `DEMO_CLIENT_1_PASSWORD`, `DEMO_CLIENT_2_PASSWORD`, `DEMO_ADVISOR_PASSWORD` et `DEMO_ADMIN_PASSWORD`. Ces comptes et secrets sont réservés au Keycloak local ; `scripts/prepare-realm.py` les exclut de l’import de production.
 
 ## Contrat des nouvelles API
 
