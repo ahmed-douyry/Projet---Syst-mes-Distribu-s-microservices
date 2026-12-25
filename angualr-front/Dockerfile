@@ -11,7 +11,7 @@ RUN apk upgrade --no-cache
 COPY angualr-front/nginx.conf /etc/nginx/conf.d/default.conf
 COPY angualr-front/docker-entrypoint.d/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
 COPY --from=build /workspace/angualr-front/dist/angualr-front/browser/ /usr/share/nginx/html/
-RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh && sed -i "s@/var/run/nginx.pid@/tmp/nginx.pid@" /etc/nginx/nginx.conf && chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx
+RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh && sed -i -E 's@^[[:space:]]*pid[[:space:]]+[^;]+;@pid /tmp/nginx.pid;@' /etc/nginx/nginx.conf && chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx
 USER nginx
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
