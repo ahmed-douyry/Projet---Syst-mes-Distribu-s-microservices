@@ -7,7 +7,7 @@ import { Accounts } from './accounts';
 import { RequestStatus } from '../model/accounts.mode';
 
 registerLocaleData(localeFr);
-const endpoint = 'http://localhost:9999/EBANK-SERVICE/bankAccounts';
+const endpoint = 'http://localhost:9999/EBANK-SERVICE/bankAccounts/mine';
 const sample = Array.from({ length: 10 }, (_, index) => ({
   id: `account-${index}`,
   balance: index * 100,
