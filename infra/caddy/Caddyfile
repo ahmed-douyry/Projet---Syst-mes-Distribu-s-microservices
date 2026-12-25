@@ -29,7 +29,5 @@ api.{$DOMAIN} {
 }
 auth.{$DOMAIN} {
     import common
-    @admin path /admin /admin/*
-    respond @admin 404
     reverse_proxy keycloak:8080
 }
