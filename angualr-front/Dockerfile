@@ -1,14 +1,15 @@
 FROM node:22.22.0-alpine AS build
-WORKDIR /app
-COPY package*.json ./
+WORKDIR /workspace/angualr-front
+COPY angualr-front/package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
-COPY . .
+COPY angualr-front/ ./
+COPY design-system/ ../design-system/
 RUN npm run build -- --configuration production
 
 FROM nginx:1.29.4-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY docker-entrypoint.d/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
-COPY --from=build /app/dist/angualr-front/browser/ /usr/share/nginx/html/
+COPY angualr-front/nginx.conf /etc/nginx/conf.d/default.conf
+COPY angualr-front/docker-entrypoint.d/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
+COPY --from=build /workspace/angualr-front/dist/angualr-front/browser/ /usr/share/nginx/html/
 RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh && sed -i "s@/var/run/nginx.pid@/tmp/nginx.pid@" /etc/nginx/nginx.conf && chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx
 USER nginx
 EXPOSE 8080

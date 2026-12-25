@@ -5,10 +5,10 @@ Dépôt GitHub applicatif : `ahmed-douyry/Projet---Syst-mes-Distribu-s-microserv
 | Composant | Version / rôle | Flux |
 | --- | --- | --- |
 | `angualr-front` | Angular 21, npm 10 | Navigateur → Gateway et Keycloak |
-| `gateway-service` | Spring Boot 4.1.1, Cloud 2025.1.3 | Discovery locator → services métier |
+| `gateway-service` | Spring Boot 4.1.4, Cloud 2025.1.3 | Discovery locator → services métier |
 | `discovery-service` | Eureka | Résolution des services |
-| `customer-service` | Spring Boot 4.1.1, JPA, MCP intégré | PostgreSQL `customer` |
-| `ebank-service` | Spring Boot 4.1.1, JPA, Feign, MCP intégré | PostgreSQL `account`, Feign → customer |
+| `customer-service` | Spring Boot 4.1.4, JPA, MCP intégré | PostgreSQL `customer` |
+| `ebank-service` | Spring Boot 4.1.4, JPA, Feign, MCP intégré | PostgreSQL `account`, Feign → customer |
 | `ebank-boot` | Spring AI 2.0.1, JDBC, Telegram/Discord | PostgreSQL `chat`, Groq, Keycloak, MCP optionnel |
 | Keycloak | 26.8.1 | OIDC et PostgreSQL `keycloak` |
 | Caddy | 2.10.2 | TLS et routes publiques |

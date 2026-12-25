@@ -18,3 +18,5 @@ Le profil Spring `development` correspond au Compose de développement. Le profi
 `compose.yaml` utilise les images GHCR au tag immuable `sha-<commit>`. Aucun port applicatif ou PostgreSQL n'est publié. Seuls 80/443 de Caddy sont publics. Les quatre bases sont dans un volume persistant ; Caddy conserve les certificats dans ses volumes. Les services Java disposent de limites RAM/CPU, d'un utilisateur non-root, d'un système de fichiers en lecture seule et de logs rotatifs. Les healthchecks Java interrogent `/actuator/health/readiness` en interne.
 
 La configuration Angular est générée à chaque démarrage dans `runtime-config.js` à partir des variables `PUBLIC_*`. Ce fichier ne doit contenir aucun secret. Le serveur Nginx gère le routage Angular, le cache des assets et la compression. Pour stopper sans effacer les volumes : `docker compose down`.
+
+Le Dockerfile Angular utilise la racine du dépôt comme contexte de build, car `src/styles.css` importe `design-system/tokens.css`. Construire cette image avec `docker build -f angualr-front/Dockerfile .` ; le `.dockerignore` racine exclut les dépendances et les artefacts locaux.

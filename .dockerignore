@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+**/node_modules
+**/.node_modules-initial
+**/.angular
+**/dist
+**/output
+**/target
+**/.idea
+backups
+deploy-state
+secrets
