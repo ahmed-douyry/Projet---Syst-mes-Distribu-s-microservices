@@ -13,6 +13,7 @@ CREATE TABLE account_opening_request (
 );
 CREATE INDEX ix_account_request_owner_created ON account_opening_request(owner_subject, created_at DESC);
 CREATE INDEX ix_account_request_status_created ON account_opening_request(status, created_at);
+CREATE UNIQUE INDEX uq_account_request_one_pending ON account_opening_request(owner_subject) WHERE status='PENDING';
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS owner_subject VARCHAR(128);
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS account_number VARCHAR(34);
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS currency CHAR(3) NOT NULL DEFAULT 'MAD';
