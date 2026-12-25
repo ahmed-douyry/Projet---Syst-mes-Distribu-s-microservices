@@ -12,8 +12,7 @@ public final class FictitiousBankIdentifiers {
   String bank="999",branch="999",account=randomDigits(16);
   String base=bank+branch+account;
   String rib=base+String.format("%02d",new BigInteger(base).mod(BigInteger.valueOf(97)).intValue());
-  String rearranged=rib+"MA00";
-  String numeric=rearranged.substring(4)+"1322"+"00";
+  String numeric=rib+"2210"+"00";
   int check=98-new BigInteger(numeric).mod(BigInteger.valueOf(97)).intValue();
   return new Identifiers(rib,"MA"+String.format("%02d",check)+rib);
  }
