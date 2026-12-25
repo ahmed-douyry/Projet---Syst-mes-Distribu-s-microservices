@@ -7,6 +7,7 @@ COPY design-system/ ../design-system/
 RUN npm run build -- --configuration production
 
 FROM nginx:1.29.4-alpine
+RUN apk upgrade --no-cache
 COPY angualr-front/nginx.conf /etc/nginx/conf.d/default.conf
 COPY angualr-front/docker-entrypoint.d/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
 COPY --from=build /workspace/angualr-front/dist/angualr-front/browser/ /usr/share/nginx/html/
