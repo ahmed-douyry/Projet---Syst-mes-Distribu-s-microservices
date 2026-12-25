@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 @FeignClient(name = "Customer-service")
 
 public interface CustomerRestClient {
+    @GetMapping("/profile/eligibility/{subject}")
+    com.example.ebankservice.models.ProfileEligibility getEligibility(@PathVariable String subject);
     @GetMapping("/customers/{id}")
     @CircuitBreaker(name = "customerService", fallbackMethod = "getCustomerByIdFallback")
     Customer getCustomerById(@PathVariable Long id);

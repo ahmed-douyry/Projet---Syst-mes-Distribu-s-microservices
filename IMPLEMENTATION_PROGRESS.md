@@ -1,5 +1,16 @@
 # eBank implementation progress
 
+## Checklist
+- [x] Add account request/decision endpoints and persistence foundation.
+- [x] Add fictional Moroccan RIB/IBAN checksum generation and dedicated test.
+- [x] Add customer Keycloak subject profile and KYC persistence/API foundation.
+- [ ] Finish KYC unit/controller/security tests and account workflow tests.
+- [ ] Add transactional outbox, decision history, consumer idempotence and notifications.
+- [ ] Complete account owner APIs and Angular customer/adviser/admin workflows.
+- [x] Set light theme as first-visit default in Angular and Keycloak login.
+- [ ] Complete responsive/accessibility/UI validation and E2E tests.
+- [ ] Verify and harden automatic Azure CD workflow and documentation.
+
 ## LOT 1 — opening workflow
 - Initial increment committed as `abe1cc4`: request entity, status/type enums, idempotency key, own-request list/cancel, adviser decision endpoint, post-approval account creation, fictitious `DEMO-MA-*` account number, numeric balance migration, legacy direct POST disabled.
 - Existing `ebank-service` test suite passed after this increment (2 tests).
@@ -7,6 +18,12 @@
 - Commits `311fba7` and `eeaf907` add syntactically structured fictional Moroccan RIB/IBAN values (checksum validated) and a 1,000-identifier uniqueness/checksum unit test. `ebank-service` suite: 2 tests passed; dedicated identifier test passed after fixing the checksum mapping.
 - Also changed Angular `AccountsApi` with request/list/cancel methods, made new Angular visits default to light mode, set Keycloak login theme default to light, and added an automatic deploy trigger after successful GHCR publish. These are preliminary changes, not full lots.
 - Remaining: profile/KYC checks (no KYC fields or subject-to-customer identity binding exists in current customer-service schema), account-owner read API, integration/concurrency tests, event outbox, audit history entity, full request and account tests.
+
+## Customer profile and KYC continuation
+- Added non-destructive V2 customer migration with Keycloak subject, personal/contact fields, document/KYC fields, timestamps, version and unique indexes.
+- Added profile creation keyed only by JWT `sub`, `/profile/me` get/update, KYC submission and adviser decision/pending endpoints. Sensitive document number is JSON-hidden; client DTOs do not expose KYC status mutation.
+- Account opening now checks profile completeness and `VERIFIED` KYC through the subject-bound customer eligibility endpoint on create and approval.
+- Customer service tests: 1 test passed (context load). No PostgreSQL concurrency integration test yet.
 
 ## LOTS 2–6
 - In progress only: preliminary Angular API client, default light mode, Keycloak theme default, and CD workflow trigger. Need frontend views and adviser actions, broader Keycloak/security/event coverage, workflow validation and required production environment secrets/approval configuration.
