@@ -23,7 +23,7 @@ public class EbankServiceApplication {
             for (int i = 1; i <=3; i++) {
                 for (int j = 0; j <5 ; j++) {
                     bankAccountService.saveBankAccount(BankAccount.builder()
-                                    .balance(Math.random()*10000)
+                                    .balance(java.math.BigDecimal.valueOf(Math.random()*10000).setScale(2, java.math.RoundingMode.HALF_UP))
                                     .type(Math.random()>0.5?"CURRENT_ACCOUNT":"SAVING_ACCOUNT")
                                     .customerID(Long.valueOf(i))
 

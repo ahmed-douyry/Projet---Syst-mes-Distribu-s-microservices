@@ -7,4 +7,7 @@ import java.util.List;
 
 public interface BankAccountRepository extends JpaRepository<BankAccount, String> {
     List<BankAccount> findByCustomerID(Long id);
+    List<BankAccount> findByOwnerSubjectOrderByCreatedAtDesc(String subject);
+    long countByOwnerSubject(String subject);
+    boolean existsByAccountNumber(String number);
 }

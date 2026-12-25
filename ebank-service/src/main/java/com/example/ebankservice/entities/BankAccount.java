@@ -9,6 +9,7 @@ import lombok.*;
 import tools.jackson.databind.DatabindException;
 
 import java.util.Date;
+import java.math.BigDecimal;
 @Entity
 @Getter
 @Setter
@@ -19,10 +20,18 @@ public class BankAccount {
     @Id
     private String id;
     private Date createdAt;
-    private double balance;
+    private BigDecimal balance;
     private String type ;
     @Column(name = "customer_id")
     private Long customerID;
+    @Column(name="owner_subject") private String ownerSubject;
+    @Column(name="account_number",unique=true) private String accountNumber;
+    private String currency;
+    private String status;
+    @Column(name="withdrawal_limit") private BigDecimal withdrawalLimit;
+    @Column(name="transfer_limit") private BigDecimal transferLimit;
+    @Column(name="overdraft_limit") private BigDecimal overdraftLimit;
+    @Column(name="interest_rate") private BigDecimal interestRate;
     @Transient
     private Customer customer;
 
