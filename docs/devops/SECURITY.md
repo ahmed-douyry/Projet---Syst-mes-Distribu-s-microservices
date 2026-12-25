@@ -1,0 +1,15 @@
+# Sécurité et risques
+
+- Les secrets restent dans `.env` (mode 600), dans les GitHub Secrets et dans la session de connexion GHCR du serveur. Ne jamais les placer dans une image, un commit ou `runtime-config.js`. Rotation : remplacer le secret à la source, redémarrer les services concernés, révoquer l'ancien jeton.
+- Keycloak démarre en mode production avec base dédiée et HTTPS devant Caddy. Le realm importé est généré sans comptes de démonstration, avec redirect URI et origine exactes. L'import initial n'écrase pas un realm déjà présent : gérer ensuite les changements via sauvegarde/export et administration Keycloak.
+- Caddy bloque les endpoints `actuator`, `mcp`, Swagger et l'administration Keycloak sur les noms publics. Les tableaux de bord de monitoring ne sont pas déployés. Les métriques et la console Eureka ne sont pas publiées.
+- `customer-service` et `ebank-service` ont des endpoints MCP intégrés. Le client de `ebank-boot` reste désactivé jusqu'à vérification de l'authentification service à service. Le reverse proxy ne les expose jamais.
+- Telegram fonctionne par long polling, donc aucune route webhook n'est exposée. Les appels Groq restent sortants avec clé externe. Contrôler les quotas et délais côté fournisseur.
+- Les sauvegardes peuvent contenir des données bancaires et messages : accès restreint, chiffrement au repos et hors site, rétention et essais de restauration réguliers sont obligatoires en exploitation.
+- Les services métier exigent un JWT en production. Le pare-feu réseau et le proxy ne remplacent pas l’autorisation au niveau métier : une revue des endpoints et des rôles est nécessaire avant d’accepter des données bancaires réelles.
+
+Surveillance légère : `scripts/monitor.sh` affiche l'état des conteneurs, CPU/RAM, espace disque et smoke test. Spring Actuator expose seulement `health` et `info` sur le réseau privé. Prometheus/Grafana ne sont pas inclus tant que les ressources du serveur et les besoins de rétention ne sont pas établis. Ajouter une cible de logs/alertes hors site et des seuils CPU, RAM, disque, latence et HTTP 5xx avant une exploitation bancaire réelle.
+
+En profil `prod`, les API `customer-service` et `ebank-service` exigent désormais un JWT Keycloak, sauf les endpoints de santé internes. Il reste à implémenter une autorisation par propriétaire sur `bankAccounts` et `customers` : un utilisateur authentifié peut actuellement demander la liste globale. **Ne pas traiter de données bancaires réelles ni ouvrir la production à des utilisateurs externes avant cette correction fonctionnelle.**
+
+Les appels Groq ont un délai maximal configurable (`GROQ_TIMEOUT`, par défaut `PT60S`). Feign vers le service client utilise des délais de connexion/lecture de 3/10 s. Les retries automatiques des opérations bancaires ne sont pas activés pour éviter de répéter une écriture non idempotente ; le circuit breaker Feign existant conserve son fallback. Les appels MCP restent désactivés tant que leur authentification et leur comportement en panne ne sont pas validés.

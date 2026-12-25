@@ -1,0 +1,5 @@
+# Sauvegarde et restauration
+
+Créer une sauvegarde cohérente par base : `scripts/backup.sh`. Planifier par exemple `15 2 * * * cd /opt/ebank && scripts/backup.sh` dans la crontab du compte de déploiement. Le script crée quatre dumps PostgreSQL au format custom dans `backups/`, avec `umask 077`. Copier les dumps chiffrés hors du serveur, limiter la rétention et tester la restauration périodiquement. Le volume Caddy et la configuration `.env` doivent aussi être sauvegardés de façon sécurisée.
+
+Restaurer après avoir arrêté les écrivains et validé la sauvegarde : `docker compose stop keycloak customer-service ebank-service ebank-boot gateway-service`, puis `CONFIRM_RESTORE=chat scripts/restore.sh chat backups/chat-<date>.dump`. Répéter pour chaque base voulue, puis redémarrer les services et exécuter `scripts/health-check.sh`. Restaurer Keycloak avant les services si nécessaire. La restauration écrase les objets existants de la base choisie : utiliser d'abord une instance de test pour vérifier le dump.

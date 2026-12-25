@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS telegram_link (subject VARCHAR(160) PRIMARY KEY, telegram_id BIGINT NOT NULL UNIQUE, username VARCHAR(160), first_name VARCHAR(160), last_name VARCHAR(160), linked_at TIMESTAMP WITH TIME ZONE NOT NULL);
+ALTER TABLE telegram_link ADD COLUMN IF NOT EXISTS verified_email VARCHAR(320);
+CREATE TABLE IF NOT EXISTS telegram_message (id UUID PRIMARY KEY, subject VARCHAR(160) NOT NULL, telegram_id BIGINT NOT NULL, source VARCHAR(16) NOT NULL, sender VARCHAR(16) NOT NULL, content VARCHAR(8192) NOT NULL, telegram_update_id BIGINT UNIQUE, correlation_id UUID UNIQUE, status VARCHAR(16) NOT NULL, created_at TIMESTAMP WITH TIME ZONE NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_telegram_message_history ON telegram_message(subject, telegram_id, created_at, id);
+CREATE TABLE IF NOT EXISTS credit_application (reference VARCHAR(40) PRIMARY KEY, subject VARCHAR(160) NOT NULL, amount DECIMAL(19,2) NOT NULL, duration_months INT NOT NULL, status VARCHAR(16) NOT NULL, channel VARCHAR(16) NOT NULL, created_at TIMESTAMP WITH TIME ZONE NOT NULL, decided_at TIMESTAMP WITH TIME ZONE, decision_reason VARCHAR(1000));
+CREATE INDEX IF NOT EXISTS idx_credit_owner_date ON credit_application(subject, created_at DESC);
+CREATE TABLE IF NOT EXISTS bank_notification (id UUID PRIMARY KEY, subject VARCHAR(160) NOT NULL, reference VARCHAR(40) NOT NULL, decision VARCHAR(16) NOT NULL, message VARCHAR(1000) NOT NULL, created_at TIMESTAMP WITH TIME ZONE NOT NULL, read_at TIMESTAMP WITH TIME ZONE, CONSTRAINT uq_notification_decision UNIQUE(reference,decision));
+CREATE INDEX IF NOT EXISTS idx_notification_owner_date ON bank_notification(subject, created_at DESC);
+CREATE TABLE IF NOT EXISTS telegram_alert_preference (subject VARCHAR(160) PRIMARY KEY, enabled BOOLEAN NOT NULL DEFAULT FALSE);
+ALTER TABLE credit_application ADD COLUMN IF NOT EXISTS telegram_update_id BIGINT UNIQUE;

@@ -1,0 +1,10 @@
+node_modules
+dist
+.angular
+.git
+.env*
+*.log
+.node_modules-initial
+output
+coverage
+.vscode

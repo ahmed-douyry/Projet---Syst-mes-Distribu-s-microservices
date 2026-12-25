@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS bank_account (id VARCHAR(255) PRIMARY KEY, created_at TIMESTAMP(6), balance FLOAT8 NOT NULL, type VARCHAR(255), customer_id BIGINT);

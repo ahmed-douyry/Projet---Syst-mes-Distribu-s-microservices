@@ -45,7 +45,7 @@
       "email": "client.demo@example.test",
       "emailVerified": true,
       "realmRoles": ["CLIENT"],
-      "credentials": [{ "type": "password", "value": "ClientDemo#2026", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "${DEMO_CLIENT_PASSWORD}", "temporary": false }]
     },
     {
       "username": "client.autre",
@@ -55,7 +55,7 @@
       "email": "client.autre@example.test",
       "emailVerified": true,
       "realmRoles": ["CLIENT"],
-      "credentials": [{ "type": "password", "value": "AutreClient#2026", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "${DEMO_OTHER_PASSWORD}", "temporary": false }]
     },
     {
       "username": "conseiller.demo",
@@ -65,7 +65,7 @@
       "email": "conseiller.demo@example.test",
       "emailVerified": true,
       "realmRoles": ["CONSEILLER"],
-      "credentials": [{ "type": "password", "value": "ConseillerDemo#2026", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "${DEMO_ADVISOR_PASSWORD}", "temporary": false }]
     }
   ]
 }

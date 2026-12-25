@@ -1,0 +1,37 @@
+name: Publish OCI images
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions: {contents: read, packages: write}
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {folder: angualr-front, image: frontend}
+          - {folder: discovery-service, image: discovery-service}
+          - {folder: gateway-service, image: gateway-service}
+          - {folder: customer-service, image: customer-service}
+          - {folder: ebank-service, image: ebank-service}
+          - {folder: ebank-boot, image: ebank-boot}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.folder }}
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/ebank-${{ matrix.image }}:sha-${{ github.event.workflow_run.head_sha }}
+          cache-from: type=gha,scope=${{ matrix.folder }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.folder }}

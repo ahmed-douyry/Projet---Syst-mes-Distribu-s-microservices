@@ -11,6 +11,8 @@ import okio.Buffer;
 import org.springframework.ai.openai.http.okhttp.OpenAiHttpClientBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
+import java.time.Duration;
 
 import java.io.IOException;
 
@@ -21,8 +23,8 @@ public class GroqHttpClientConfiguration {
     private static final String CHAT_COMPLETIONS_PATH = "/openai/v1/chat/completions";
 
     @Bean
-    OpenAiHttpClientBuilderCustomizer groqRequestCompatibilityCustomizer(ObjectMapper objectMapper) {
-        return builder -> builder.interceptor(groqRequestInterceptor(objectMapper));
+    OpenAiHttpClientBuilderCustomizer groqRequestCompatibilityCustomizer(ObjectMapper objectMapper, @Value("${ebank.groq.timeout:PT60S}") Duration timeout) {
+        return builder -> builder.timeout(timeout).interceptor(groqRequestInterceptor(objectMapper));
     }
 
     Interceptor groqRequestInterceptor(ObjectMapper objectMapper) {

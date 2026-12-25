@@ -18,7 +18,13 @@ public class TelegramAlertService {
     }
     public void setEnabled(String subject, boolean enabled) {
         if (enabled && links.findBySubject(subject).isEmpty()) throw new IllegalStateException("Associez Telegram avant d’activer les alertes.");
-        jdbc.update("MERGE INTO telegram_alert_preference(subject,enabled) KEY(subject) VALUES(?,?)", subject, enabled);
+        boolean postgres = Boolean.TRUE.equals(jdbc.execute((org.springframework.jdbc.core.ConnectionCallback<Boolean>)
+                connection -> connection.getMetaData().getDatabaseProductName().equalsIgnoreCase("PostgreSQL")));
+        if (postgres) {
+            jdbc.update("INSERT INTO telegram_alert_preference(subject,enabled) VALUES(?,?) ON CONFLICT(subject) DO UPDATE SET enabled=EXCLUDED.enabled", subject, enabled);
+        } else {
+            jdbc.update("MERGE INTO telegram_alert_preference(subject,enabled) KEY(subject) VALUES(?,?)", subject, enabled);
+        }
     }
     public void decision(String subject, String reference, String status) {
         if (!enabled(subject)) return;

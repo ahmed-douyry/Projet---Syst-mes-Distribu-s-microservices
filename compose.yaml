@@ -1,0 +1,212 @@
+name: ebank
+x-java: &java
+  restart: unless-stopped
+  init: true
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  tmpfs: [/tmp]
+  networks: [app]
+  environment: &java-env
+    SPRING_PROFILES_ACTIVE: prod
+    EUREKA_URL: http://discovery-service:8761/eureka/
+    JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:+ExitOnOutOfMemoryError
+  healthcheck: &java-health
+    test: [CMD-SHELL, "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/$$SERVER_PORT; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n\" >&3; read -r status <&3; [[ $$status == *200* ]]'"]
+    interval: 30s
+    timeout: 5s
+    start_period: 90s
+    retries: 3
+  logging: &logs
+    driver: json-file
+    options: {max-size: 10m, max-file: '3'}
+services:
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN required}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL required}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge, app]
+    depends_on:
+      frontend: {condition: service_healthy}
+      gateway-service: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+    security_opt: [no-new-privileges:true]
+    logging: *logs
+  frontend:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER required}/ebank-frontend:${IMAGE_TAG:?IMAGE_TAG required}
+    restart: unless-stopped
+    environment:
+      PUBLIC_API_URL: https://api.${DOMAIN}
+      PUBLIC_AUTH_URL: https://auth.${DOMAIN}
+      PUBLIC_AUTH_REALM: ebank
+      PUBLIC_AUTH_CLIENT_ID: ebank-angular
+    networks: [app]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logs
+  postgres:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+      POSTGRES_DB: postgres
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:?KC_DB_PASSWORD required}
+      CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD:?CUSTOMER_DB_PASSWORD required}
+      ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:?ACCOUNT_DB_PASSWORD required}
+      CHAT_DB_PASSWORD: ${CHAT_DB_PASSWORD:?CHAT_DB_PASSWORD required}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    cpus: 1.0
+    logging: *logs
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    command: start --import-realm
+    restart: unless-stopped
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:?KC_DB_PASSWORD required}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER:?KC_ADMIN_USER required}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?KC_ADMIN_PASSWORD required}
+      KC_HOSTNAME: https://auth.${DOMAIN}
+      KC_HTTP_ENABLED: 'true'
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: 'true'
+      KC_METRICS_ENABLED: 'false'
+    volumes:
+      - ./keycloak/themes/ebank:/opt/keycloak/themes/ebank:ro
+      - ./infra/keycloak/realm-production.json:/opt/keycloak/data/import/realm-production.json:ro
+    networks: [app, data]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/9000; printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3; read -r status <&3; [[ $$status == *200* ]]'"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    cpus: 1.0
+    logging: *logs
+  discovery-service:
+    <<: *java
+    image: ghcr.io/${GHCR_OWNER}/ebank-discovery-service:${IMAGE_TAG}
+    environment:
+      <<: *java-env
+      SERVER_PORT: '8761'
+    healthcheck: *java-health
+    mem_limit: 384m
+    cpus: 0.5
+    logging: *logs
+  customer-service:
+    <<: *java
+    image: ghcr.io/${GHCR_OWNER}/ebank-customer-service:${IMAGE_TAG}
+    environment:
+      <<: *java-env
+      SERVER_PORT: '8080'
+      CUSTOMER_DB_URL: jdbc:postgresql://postgres:5432/customer
+      CUSTOMER_DB_USER: customer
+      CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+    networks: [app, data]
+    depends_on:
+      postgres: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+    healthcheck: *java-health
+    mem_limit: 512m
+    cpus: 0.75
+    logging: *logs
+  ebank-service:
+    <<: *java
+    image: ghcr.io/${GHCR_OWNER}/ebank-ebank-service:${IMAGE_TAG}
+    environment:
+      <<: *java-env
+      SERVER_PORT: '8081'
+      ACCOUNT_DB_URL: jdbc:postgresql://postgres:5432/account
+      ACCOUNT_DB_USER: account
+      ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD}
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+    networks: [app, data]
+    depends_on:
+      postgres: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      customer-service: {condition: service_healthy}
+    healthcheck: *java-health
+    mem_limit: 512m
+    cpus: 0.75
+    logging: *logs
+  ebank-boot:
+    <<: *java
+    image: ghcr.io/${GHCR_OWNER}/ebank-ebank-boot:${IMAGE_TAG}
+    environment:
+      <<: *java-env
+      SERVER_PORT: '8082'
+      CHAT_DB_URL: jdbc:postgresql://postgres:5432/chat
+      CHAT_DB_USER: chat
+      CHAT_DB_PASSWORD: ${CHAT_DB_PASSWORD}
+      GROQ_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY required}
+      GROQ_TIMEOUT: ${GROQ_TIMEOUT:-PT60S}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:?TELEGRAM_TOKEN required}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?DISCORD_TOKEN required}
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      KEYCLOAK_USERINFO_URL: http://keycloak:8080/realms/ebank/protocol/openid-connect/userinfo
+      MCP_CLIENT_ENABLED: ${MCP_CLIENT_ENABLED:-false}
+    networks: [app, data]
+    depends_on:
+      postgres: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+      customer-service: {condition: service_healthy}
+      ebank-service: {condition: service_healthy}
+    healthcheck: *java-health
+    mem_limit: 768m
+    cpus: 1.0
+    logging: *logs
+  gateway-service:
+    <<: *java
+    image: ghcr.io/${GHCR_OWNER}/ebank-gateway-service:${IMAGE_TAG}
+    environment:
+      <<: *java-env
+      SERVER_PORT: '9999'
+      APP_PUBLIC_ORIGIN: https://${DOMAIN}
+    depends_on:
+      discovery-service: {condition: service_healthy}
+      customer-service: {condition: service_healthy}
+      ebank-service: {condition: service_healthy}
+      ebank-boot: {condition: service_healthy}
+    healthcheck: *java-health
+    mem_limit: 512m
+    cpus: 0.75
+    logging: *logs
+networks:
+  edge: {}
+  app: {}
+  data: {internal: true}
+volumes:
+  pg_data: {}
+  caddy_data: {}
+  caddy_config: {}

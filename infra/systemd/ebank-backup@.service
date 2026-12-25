@@ -1,0 +1,9 @@
+[Unit]
+Description=eBank PostgreSQL backup
+After=docker.service
+[Service]
+Type=oneshot
+User=%i
+WorkingDirectory=/opt/ebank
+ExecStart=/opt/ebank/scripts/backup.sh
+NoNewPrivileges=true

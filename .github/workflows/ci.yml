@@ -1,0 +1,80 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  backend:
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [discovery-service, gateway-service, customer-service, ebank-service, ebank-boot]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: ${{ matrix.service }}/pom.xml
+      - name: Tests and package
+        run: mvn -B -ntp -f '${{ matrix.service }}/pom.xml' verify
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults: {run: {working-directory: angualr-front}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+          cache-dependency-path: angualr-front/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit -p tsconfig.app.json
+      - run: npm test -- --watch=false
+      - run: npm run build -- --configuration production
+      - run: npm audit --omit=dev --audit-level=critical
+  config-and-security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose and scripts
+        run: |
+          cp .env.example .env
+          DOMAIN=example.com python3 scripts/prepare-realm.py
+          docker compose config --quiet
+          bash -n scripts/*.sh
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL
+          exit-code: '1'
+  images:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    needs: [backend, frontend, config-and-security]
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [discovery-service, gateway-service, customer-service, ebank-service, ebank-boot, angualr-front]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.service }}
+          load: true
+          push: false
+          tags: ebank-${{ matrix.service }}:ci
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ebank-${{ matrix.service }}:ci
+          severity: CRITICAL
+          exit-code: '1'

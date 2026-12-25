@@ -1,0 +1,33 @@
+{
+    email {$ACME_EMAIL}
+}
+(common) {
+    encode zstd gzip
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        X-Frame-Options DENY
+        -Server
+    }
+}
+{$DOMAIN} {
+    import common
+    reverse_proxy frontend:8080
+}
+api.{$DOMAIN} {
+    import common
+    @internal path_regexp internal ^/(?:[^/]+/)?(?:actuator|mcp|eureka|h2-console|v3|swagger-ui)(?:/|$)
+    respond @internal 404
+    @public path /CUSTOMER-SERVICE/* /EBANK-SERVICE/* /EBANK-BOOT/*
+    reverse_proxy @public gateway-service:9999 {
+        flush_interval -1
+    }
+    respond 404
+}
+auth.{$DOMAIN} {
+    import common
+    @admin path /admin /admin/*
+    respond @admin 404
+    reverse_proxy keycloak:8080
+}

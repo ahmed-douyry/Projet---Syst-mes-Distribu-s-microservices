@@ -56,10 +56,13 @@ Pour lancer le realm Keycloak local :
 
 ```sh
 export KC_ADMIN_PASSWORD='mot-de-passe-local-à-choisir'
+export DEMO_CLIENT_PASSWORD='mot-de-passe-client-local'
+export DEMO_OTHER_PASSWORD='mot-de-passe-autre-client-local'
+export DEMO_ADVISOR_PASSWORD='mot-de-passe-conseiller-local'
 docker compose -f keycloak/compose.yml up -d
 ```
 
-Le realm importe trois comptes de démonstration (`client.demo`, `client.autre`, `conseiller.demo`) avec des mots de passe définis dans `keycloak/realm-ebank.json`. L’inscription locale attribue le rôle `CLIENT` par défaut. Ce fichier est destiné au développement local ; remplacer les identifiants, les origines autorisées et la configuration de stockage avant tout déploiement.
+Le realm importe trois comptes de démonstration (`client.demo`, `client.autre`, `conseiller.demo`) dont les mots de passe sont injectés via les variables `DEMO_*`. L’inscription locale attribue le rôle `CLIENT` par défaut. Ce fichier est destiné au développement local ; remplacer les identifiants, les origines autorisées et la configuration de stockage avant tout déploiement.
 
 ## Contrat des nouvelles API
 
@@ -89,3 +92,7 @@ npm test -- --watch=false
 Dernière exécution : build réussi, **19 tests réussis**. Les contrôles visuels ont couvert Chromium à 1440 et 390 px, les parcours comptes, crédit, conseiller, assistant, et la connexion/inscription/récupération Keycloak. Le dashboard mobile a aussi été inspecté dans Firefox. La connexion et la déconnexion OIDC ont fonctionné avec le build de production et le realm local. Edge, Safari et l’intégration de bout en bout avec les nouveaux services restent à valider.
 
 Voir [le guide frontend](angualr-front/README.md) et [les décisions de design](angualr-front/DESIGN.md).
+
+## Déploiement DevOps
+
+L'architecture Docker, les scripts Ubuntu, les workflows et les procédures sont décrits dans [docs/devops/ARCHITECTURE.md](docs/devops/ARCHITECTURE.md), [docs/devops/DOCKER.md](docs/devops/DOCKER.md) et [docs/devops/DEPLOYMENT.md](docs/devops/DEPLOYMENT.md). Démarrer l'environnement Docker local avec `docker compose -f compose.dev.yaml up -d --build`. Pour la production, renseigner `.env` et exécuter `scripts/deploy.sh` après publication des images GHCR. La procédure de sauvegarde et restauration est dans [docs/devops/BACKUP_RESTORE.md](docs/devops/BACKUP_RESTORE.md).
