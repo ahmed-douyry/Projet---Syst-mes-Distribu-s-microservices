@@ -4,9 +4,10 @@
 - Initial increment committed as `abe1cc4`: request entity, status/type enums, idempotency key, own-request list/cancel, adviser decision endpoint, post-approval account creation, fictitious `DEMO-MA-*` account number, numeric balance migration, legacy direct POST disabled.
 - Existing `ebank-service` test suite passed after this increment (2 tests).
 - Follow-up commits: `69bbb11` adds a partial unique index to prevent concurrent pending requests for one subject.
-- Moroccan demo RIB/IBAN generation and a checksum/uniqueness unit test are now being added; light mode default and Angular account request API client are also underway.
+- Commits `311fba7` and `eeaf907` add syntactically structured fictional Moroccan RIB/IBAN values (checksum validated) and a 1,000-identifier uniqueness/checksum unit test. `ebank-service` suite: 2 tests passed; dedicated identifier test passed after fixing the checksum mapping.
+- Also changed Angular `AccountsApi` with request/list/cancel methods, made new Angular visits default to light mode, set Keycloak login theme default to light, and added an automatic deploy trigger after successful GHCR publish. These are preliminary changes, not full lots.
 - Remaining: profile/KYC checks (no KYC fields or subject-to-customer identity binding exists in current customer-service schema), account-owner read API, integration/concurrency tests, event outbox, audit history entity, full request and account tests.
 
 ## LOTS 2–6
-- Not started. Need role/Keycloak mapping review, durable events/notifications, Angular request and adviser UI, light-theme verification, test suite and safe GitHub Actions CD.
+- In progress only: preliminary Angular API client, default light mode, Keycloak theme default, and CD workflow trigger. Need frontend views and adviser actions, broader Keycloak/security/event coverage, workflow validation and required production environment secrets/approval configuration.
 - No push or Azure deployment has been performed.
