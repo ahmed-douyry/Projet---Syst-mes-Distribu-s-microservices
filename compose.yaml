@@ -9,6 +9,7 @@ x-java: &java
   environment: &java-env
     SPRING_PROFILES_ACTIVE: prod
     EUREKA_URL: http://discovery-service:8761/eureka/
+    EUREKA_INSTANCE_PREFER_IP_ADDRESS: 'false'
     JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:+ExitOnOutOfMemoryError
   healthcheck: &java-health
     test: [CMD-SHELL, "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/$$SERVER_PORT; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n\" >&3; read -r status <&3; [[ $$status == *200* ]]'"]
@@ -118,6 +119,7 @@ services:
     environment:
       <<: *java-env
       SERVER_PORT: '8761'
+      EUREKA_INSTANCE_HOSTNAME: discovery-service
     healthcheck: *java-health
     mem_limit: 384m
     cpus: 0.5
@@ -128,6 +130,7 @@ services:
     environment:
       <<: *java-env
       SERVER_PORT: '8080'
+      EUREKA_INSTANCE_HOSTNAME: customer-service
       CUSTOMER_DB_URL: jdbc:postgresql://postgres:5432/customer
       CUSTOMER_DB_USER: customer
       CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
@@ -146,6 +149,7 @@ services:
     environment:
       <<: *java-env
       SERVER_PORT: '8081'
+      EUREKA_INSTANCE_HOSTNAME: ebank-service
       ACCOUNT_DB_URL: jdbc:postgresql://postgres:5432/account
       ACCOUNT_DB_USER: account
       ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD}
@@ -165,6 +169,7 @@ services:
     environment:
       <<: *java-env
       SERVER_PORT: '8082'
+      EUREKA_INSTANCE_HOSTNAME: ebank-boot
       CHAT_DB_URL: jdbc:postgresql://postgres:5432/chat
       CHAT_DB_USER: chat
       CHAT_DB_PASSWORD: ${CHAT_DB_PASSWORD}
@@ -192,6 +197,7 @@ services:
     environment:
       <<: *java-env
       SERVER_PORT: '9999'
+      EUREKA_INSTANCE_HOSTNAME: gateway-service
       APP_PUBLIC_ORIGIN: https://${DOMAIN}
     depends_on:
       discovery-service: {condition: service_healthy}

@@ -17,13 +17,15 @@
 }
 api.{$DOMAIN} {
     import common
-    @internal path_regexp internal ^/(?:[^/]+/)?(?:actuator|mcp|eureka|h2-console|v3|swagger-ui)(?:/|$)
-    respond @internal 404
-    @public path /CUSTOMER-SERVICE/* /EBANK-SERVICE/* /EBANK-BOOT/*
-    reverse_proxy @public gateway-service:9999 {
-        flush_interval -1
+    route {
+        @internal path_regexp internal ^/(?:[^/]+/)?(?:actuator|mcp|eureka|h2-console|v3|swagger-ui)(?:/|$)
+        respond @internal 404
+        @public path /CUSTOMER-SERVICE/* /EBANK-SERVICE/* /EBANK-BOOT/*
+        reverse_proxy @public gateway-service:9999 {
+            flush_interval -1
+        }
+        respond 404
     }
-    respond 404
 }
 auth.{$DOMAIN} {
     import common
