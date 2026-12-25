@@ -26,6 +26,8 @@ public class BankAccount {
     private Long customerID;
     @Column(name="owner_subject") private String ownerSubject;
     @Column(name="account_number",unique=true) private String accountNumber;
+    private String rib;
+    private String iban;
     private String currency;
     private String status;
     @Column(name="withdrawal_limit") private BigDecimal withdrawalLimit;

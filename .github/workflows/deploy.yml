@@ -1,10 +1,13 @@
 name: Deploy Linux
 on:
+  workflow_run:
+    workflows: [Publish OCI images]
+    types: [completed]
   workflow_dispatch:
     inputs:
       image_tag:
         description: 'Existing GHCR tag, e.g. sha-<full commit SHA>'
-        required: true
+        required: false
       rollback:
         description: 'Restore the previous image tag'
         type: boolean
@@ -12,6 +15,7 @@ on:
 permissions: {contents: read}
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     environment: production
     steps:
@@ -24,7 +28,7 @@ jobs:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
           SERVER_HOST_KEY: ${{ secrets.SERVER_HOST_KEY }}
-          IMAGE_TAG: ${{ inputs.image_tag }}
+          IMAGE_TAG: ${{ github.event_name == 'workflow_run' && format('sha-{0}', github.event.workflow_run.head_sha) || inputs.image_tag }}
           ROLLBACK: ${{ inputs.rollback }}
         run: |
           test -n "$SERVER_HOST" && test -n "$SERVER_USER" && test -n "$SERVER_HOST_KEY"

@@ -32,8 +32,8 @@ export class Theme {
       const saved = localStorage.getItem('ebank-theme');
       if (saved === 'dark' || saved === 'light') return saved === 'dark';
     } catch {
-      /* Fall back to the system preference. */
+      /* A fresh visit starts in the light theme. */
     }
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+    return false;
   }
 }

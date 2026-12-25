@@ -16,6 +16,8 @@ CREATE INDEX ix_account_request_status_created ON account_opening_request(status
 CREATE UNIQUE INDEX uq_account_request_one_pending ON account_opening_request(owner_subject) WHERE status='PENDING';
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS owner_subject VARCHAR(128);
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS account_number VARCHAR(34);
+ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS rib VARCHAR(24);
+ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS iban VARCHAR(28);
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS currency CHAR(3) NOT NULL DEFAULT 'MAD';
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE';
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS withdrawal_limit NUMERIC(19,2) NOT NULL DEFAULT 5000;
@@ -24,4 +26,6 @@ ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS overdraft_limit NUMERIC(19,2) 
 ALTER TABLE bank_account ADD COLUMN IF NOT EXISTS interest_rate NUMERIC(7,4) NOT NULL DEFAULT 0;
 ALTER TABLE bank_account ALTER COLUMN balance TYPE NUMERIC(19,2) USING round(balance::numeric, 2);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_bank_account_number ON bank_account(account_number) WHERE account_number IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_bank_account_rib ON bank_account(rib) WHERE rib IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_bank_account_iban ON bank_account(iban) WHERE iban IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ix_bank_account_owner ON bank_account(owner_subject);
