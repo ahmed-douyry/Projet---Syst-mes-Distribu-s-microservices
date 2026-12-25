@@ -26,6 +26,10 @@
 - Customer service tests: 1 test passed (context load). No PostgreSQL concurrency integration test yet.
 - Added client-owned account list/detail and a generated PDF download for fictitious RIB values. Added an Angular profile/KYC/opening-request page and linked it in client navigation; Angular production build passes with budget warnings only.
 - Identity fields changing after KYC now reset status and clear stored document data. Customer email is deliberately not unique so an old profile with the same email is never silently reused or can block Keycloak-subject onboarding.
+- Backend packages compile after these additions. Workflow YAML parses locally. Frontend tests currently report 10 failures / 13 passes (11 test files; failures include accounts/assistant/loading TestBed setup); this is not a passing suite and needs diagnosis.
+- Remaining within Lot A: persistent KYC/account decision history, outbox dispatcher/retries/notification integration, bank-request concurrency DB tests, account API tests, OpenAPI docs and interservice auth tests.
+- Remaining within Lot B: adviser/admin screens and decision actions, profile/account details and PDF controls in the UI, notifications, full design and e2e scenario.
+- Remaining within Lot C: PostgreSQL Testcontainers, E2E, compose migration test, harden CD credentials/environment setup, and successful test suite.
 
 ## LOTS 2–6
 - In progress only: preliminary Angular API client, default light mode, Keycloak theme default, and CD workflow trigger. Need frontend views and adviser actions, broader Keycloak/security/event coverage, workflow validation and required production environment secrets/approval configuration.
