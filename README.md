@@ -18,6 +18,200 @@ Captures Chromium avec réponses API de contrôle. Elles montrent l’interface 
 
 L’[assistant](docs/screenshots/redesign-assistant-desktop.png) et le [dashboard mobile](docs/screenshots/redesign-dashboard-mobile.png) sont également disponibles.
 
+
+## Démonstration et rapport académique
+
+Le rapport présente les besoins, l’architecture, les parcours métier, la sécurité, la validation et le déploiement sur VM Azure.
+
+- [Rapport PDF](docs/rapport/rapport.pdf)
+- [Source LaTeX](docs/rapport/rapport.tex)
+
+Les captures locales proviennent de l’interface de démonstration. Les données de démonstration sont conservées. Les identifiants Azure et Keycloak, les codes de liaison et les coordonnées personnelles identifiables ont été masqués. Elles illustrent les écrans observés et ne remplacent pas les résultats des tests automatisés.
+
+### Parcours locaux
+
+#### Vue d’ensemble client
+
+Synthèse des soldes et des comptes de démonstration.
+
+![Vue d’ensemble client](docs/screenshots/rapport/dashboard-client.webp)
+
+#### Liste des comptes
+
+Recherche, filtre par type, tri et export CSV.
+
+![Liste des comptes](docs/screenshots/rapport/liste-comptes.webp)
+
+#### Détail du compte
+
+Fiche du compte et téléchargement du RIB fictif en PDF.
+
+![Détail du compte](docs/screenshots/rapport/detail-compte.webp)
+
+#### Profil client
+
+Saisie des informations personnelles du profil.
+
+![Profil client](docs/screenshots/rapport/profil.webp)
+
+#### Vérification KYC
+
+Soumission de la pièce et historique des décisions.
+
+![Vérification KYC](docs/screenshots/rapport/kyc.webp)
+
+#### Ouverture de compte
+
+Sélection du type et suivi du parcours de demande.
+
+![Ouverture de compte](docs/screenshots/rapport/ouverture-compte.webp)
+
+#### Historique des ouvertures
+
+Statuts et transitions des demandes de compte.
+
+![Historique des ouvertures](docs/screenshots/rapport/historique-comptes.webp)
+
+#### Assistant client
+
+Consultation des comptes dans la conversation.
+
+![Assistant client](docs/screenshots/rapport/assistant-comptes.webp)
+
+#### Demandes de crédit
+
+Historique, filtres et statuts des demandes.
+
+![Demandes de crédit](docs/screenshots/rapport/demandes-credit.webp)
+
+#### Détail du crédit
+
+Référence, durée et chronologie de la décision.
+
+![Détail du crédit](docs/screenshots/rapport/detail-credit.webp)
+
+#### Telegram associé
+
+État de liaison et conversation intégrée.
+
+![Telegram associé](docs/screenshots/rapport/telegram-associe.webp)
+
+#### Liaison Telegram
+
+Génération d’un code temporaire. Le code et le QR sont masqués.
+
+![Liaison Telegram](docs/screenshots/rapport/telegram-liaison.webp)
+
+#### Menu des notifications
+
+Accès rapide aux notifications non lues.
+
+![Menu des notifications](docs/screenshots/rapport/notifications-menu.webp)
+
+#### Liste des notifications
+
+Consultation et marquage comme lu.
+
+![Liste des notifications](docs/screenshots/rapport/notifications-liste.webp)
+
+#### Vue administrateur
+
+Synthèse des comptes depuis le contexte administrateur.
+
+![Vue administrateur](docs/screenshots/rapport/dashboard-admin.webp)
+
+#### Assistant conseiller
+
+Consultation des clients selon les droits de la session. Une adresse personnelle a été masquée.
+
+![Assistant conseiller](docs/screenshots/rapport/assistant-clients.webp)
+
+#### Dossiers du conseiller
+
+File des dossiers KYC et demandes d’ouverture.
+
+![Dossiers du conseiller](docs/screenshots/rapport/conseiller-dossiers.webp)
+
+#### Décisions récentes
+
+Consultation des décisions et de leur historique.
+
+![Décisions récentes](docs/screenshots/rapport/conseiller-decisions.webp)
+
+#### Suivi des dossiers
+
+Indicateurs et filtres par période.
+
+![Suivi des dossiers](docs/screenshots/rapport/conseiller-indicateurs.webp)
+
+#### Décisions de crédit
+
+Acceptation ou refus des demandes en attente.
+
+![Décisions de crédit](docs/screenshots/rapport/conseiller-credit.webp)
+
+#### Statuts des comptes
+
+Modification du statut et consultation du journal d’audit.
+
+![Statuts des comptes](docs/screenshots/rapport/admin-statuts.webp)
+
+#### Règles métier
+
+Paramètres de plafonds, taux et nombre maximal de comptes.
+
+![Règles métier](docs/screenshots/rapport/admin-regles.webp)
+
+
+### Azure et livraison continue
+
+#### Machine virtuelle Azure
+
+VM Ubuntu 24.04, Standard D2as v6, 2 vCPU et 8 Gio affichés dans Sweden Central.
+
+![Machine virtuelle Azure](docs/screenshots/rapport/azure-vm.webp)
+
+#### Console Keycloak
+
+Utilisateurs du realm eBank. Les identités sont masquées.
+
+![Console Keycloak](docs/screenshots/rapport/keycloak-utilisateurs.webp)
+
+#### Publication OCI
+
+Six tâches de publication réussies. Cette capture ne confirme pas le déploiement CD.
+
+![Publication OCI](docs/screenshots/rapport/publication-oci.webp)
+
+
+### Chaîne de livraison
+
+1. Le workflow CI vérifie les services Maven, Angular, Compose et les scans de sécurité.
+2. Après une CI réussie sur un push de `main`, le workflow de publication pousse six images dans GHCR avec le SHA du commit.
+3. Le workflow de déploiement vérifie le SHA publié et utilise SSH vers le serveur configuré dans l’environnement GitHub `production`.
+4. Sur la VM, `scripts/deploy.sh` récupère les images et démarre Compose. Vérifier le résultat du workflow et `scripts/health-check.sh`.
+
+La capture Azure montre la VM en cours d’exécution. La capture GitHub montre la publication des images. La réussite du workflow CD et la disponibilité des services doivent être contrôlées séparément.
+
+### Contrôle sur la VM
+
+Le relevé SSH fourni montre la connexion à Ubuntu et la commande `docker ps`. Les cinq services Java, le frontend, Keycloak et PostgreSQL sont affichés comme sains. Caddy est actif. Les images applicatives portent le SHA `8a59379d8652c877bb82a93e307772007dee4992`.
+
+Les visuels ci-dessous sont des transcriptions mises en forme du texte fourni. Les adresses et le chemin de clé sont masqués.
+
+![Connexion SSH](docs/rapport/images/terminal-ssh.jpg)
+
+![Conteneurs applicatifs](docs/rapport/images/terminal-docker-1.jpg)
+
+![Suite des conteneurs](docs/rapport/images/terminal-docker-2.jpg)
+
+Le relevé confirme l’état affiché à cet instant. Pour valider la chaîne CD, consulter aussi l’exécution GitHub Actions et tester les parcours depuis le domaine public.
+
+### Compiler le rapport
+
+Installer LuaLaTeX avec Noto Serif, Noto Sans, Noto Sans Mono, Font Awesome 5 et les extensions LaTeX du préambule. Depuis `docs/rapport`, exécuter deux fois `lualatex rapport.tex`. Les images nécessaires sont incluses dans `images/`.
+
+
 ## Architecture
 
 ```mermaid

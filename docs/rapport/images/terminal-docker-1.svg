@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="628" viewBox="0 0 1500 628">
+<rect width="100%" height="100%" rx="16" fill="#181e2b"/>
+<path d="M16 0 H1484 Q1500 0 1500 16 V52 H0 V16 Q0 0 16 0" fill="#292f40"/>
+<circle cx="25" cy="26" r="7" fill="#ff605c"/>
+<circle cx="49" cy="26" r="7" fill="#ffbd44"/>
+<circle cx="73" cy="26" r="7" fill="#00ca4e"/>
+<text x="105" y="33" font-family="DejaVu Sans" font-size="19" fill="#e6e9f0">Docker — transcription du relevé · 1/2</text>
+<text x="26" y="80" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">[utilisateur]@[vm]:~$ docker ps</text>
+<text x="26" y="109" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve"></text>
+<text x="26" y="138" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">5a8ebe5c1fc6  ebank-gateway-service-1  |  Up 2 hours (healthy)</text>
+<text x="26" y="167" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">  ghcr.io/ahmed-douyry/ebank-gateway-service:sha-8a59379d8652c877bb82a93e307772007dee4992</text>
+<text x="26" y="196" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve"></text>
+<text x="26" y="225" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">9fe6add7c75f  ebank-ebank-boot-1  |  Up 2 hours (healthy)</text>
+<text x="26" y="254" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">  ghcr.io/ahmed-douyry/ebank-ebank-boot:sha-8a59379d8652c877bb82a93e307772007dee4992</text>
+<text x="26" y="283" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve"></text>
+<text x="26" y="312" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">d49727523342  ebank-ebank-service-1  |  Up 2 hours (healthy)</text>
+<text x="26" y="341" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">  ghcr.io/ahmed-douyry/ebank-ebank-service:sha-8a59379d8652c877bb82a93e307772007dee4992</text>
+<text x="26" y="370" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve"></text>
+<text x="26" y="399" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">9204c44eab9e  ebank-customer-service-1  |  Up 2 hours (healthy)</text>
+<text x="26" y="428" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">  ghcr.io/ahmed-douyry/ebank-customer-service:sha-8a59379d8652c877bb82a93e307772007dee4992</text>
+<text x="26" y="457" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve"></text>
+<text x="26" y="486" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">e6b144a51ddd  ebank-frontend-1  |  Up 2 hours (healthy)</text>
+<text x="26" y="515" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">  ghcr.io/ahmed-douyry/ebank-frontend:sha-8a59379d8652c877bb82a93e307772007dee4992</text>
+<text x="26" y="544" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">  Ports : 80/tcp, 8080/tcp</text>
+<text x="26" y="573" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve"></text>
+</svg>
