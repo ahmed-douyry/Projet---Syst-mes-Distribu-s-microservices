@@ -304,8 +304,6 @@ npm test -- --watch=false
 
 Le parcours E2E Playwright utilise un environnement local complet et les quatre mots de passe de démonstration fournis par variables. Après `scripts/start-dev.sh`, charger les mêmes variables dans le shell puis, depuis `angualr-front/`, lancer `npm run test:e2e`. Le test attend que le service de comptes soit prêt et couvre profil/KYC, validation conseiller, compte, notification, RIB PDF, refus, annulation, isolation CLIENT_2 et actions ADMIN. Il ne contient aucun identifiant de production.
 
-Dernière validation locale : 31 tests Angular passent, le build de production réussit et le scénario E2E mis à jour passe avec les identités locales. Le build du frontend a été servi localement et testé contre les API déjà actives, car le daemon Docker ne répondait plus pour reconstruire Compose. Les résultats détaillés et cinq avertissements CSS restants figurent dans `IMPLEMENTATION_PROGRESS.md`.
-
 Voir [le guide frontend](angualr-front/README.md) et [les décisions de design](angualr-front/DESIGN.md).
 
 ## Déploiement DevOps
