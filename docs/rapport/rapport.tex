@@ -1,0 +1,1107 @@
+\documentclass[11pt, a4paper]{article}
+
+% ==========================================
+% --- UNIVERSAL PREAMBLE BLOCK ---
+% ==========================================
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{fontspec}
+
+\usepackage{babel}
+\babelprovide[main,import]{french}
+
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont{Noto Sans Mono}
+
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs}
+\usepackage{fontawesome5}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{raster}
+\usepackage{tikz}
+\usetikzlibrary{calc, arrows.meta, positioning, shapes.geometric}
+\usepackage{amsmath}
+\setlength{\emergencystretch}{3em}
+\usepackage{microtype}  
+
+% ==========================================
+% --- VARIABLES DU DOCUMENT (À PERSONNALISER) ---
+% ==========================================
+\newcommand{\ecole}{ENSET MOHAMMEDIA}
+\newcommand{\universite}{UNIVERSITÉ HASSAN II DE CASABLANCA}
+\newcommand{\filiere}{Master SDIA}
+\newcommand{\filierelong}{Systèmes Distribués et Intelligence Artificielle}
+\newcommand{\annee}{Année Universitaire 2026--2027}
+\newcommand{\module}{Systèmes distribués}
+\newcommand{\typedoc}{Rapport de projet}
+\newcommand{\sujet}{eBank — Application bancaire à microservices}
+\newcommand{\soustitre}{Conception, réalisation, validation et déploiement sur Azure}
+\newcommand{\auteur}{ahmed douyry}
+\newcommand{\email}{ahmed.douyry@gmail.com}
+\newcommand{\github}{github.com/ahmed-douyry}
+\newcommand{\encadrant}{À renseigner}
+\newcommand{\dateRendu}{\today} % \today génère la date du jour automatiquement
+\newcommand{\portfolioUrl}{https://github.com/ahmed-douyry/Projet---Syst-mes-Distribu-s-microservices}
+\newcommand{\portfolioTxt}{Dépôt du projet}
+
+% ==========================================
+% --- COULEURS MODERNES (THÈME) ---
+% ==========================================
+\definecolor{mypurple}{HTML}{6B21A8} % Couleur principale (moderne)
+\definecolor{mypurpledark}{HTML}{3B0764}
+\definecolor{mypurplelight}{HTML}{F3E8FF}
+\definecolor{myred}{HTML}{E11D48}    % Couleur d'accentuation
+\definecolor{darkbg}{HTML}{1E1E1E}   % Pour le terminal
+\definecolor{codegray}{HTML}{F8F9FA}
+\definecolor{lightbg}{HTML}{F8FAFC}  % Fond très clair (page de garde)
+\definecolor{darkblue}{HTML}{1E293B} % Bleu ardoise foncé
+
+% --- COULEURS THÈME UBUNTU & OH MY POSH (TERMINAL) ---
+\definecolor{ubuntubg}{HTML}{300A24}    % Fond aubergine
+\definecolor{ubuntubar}{HTML}{1E1E1E}   % Barre de titre sombre
+\definecolor{ubuntutext}{HTML}{EEEEEC}  % Texte clair
+\definecolor{ubuntugreen}{HTML}{8AE234} % Vert prompt/commandes
+\definecolor{ubuntucyan}{HTML}{34E2E2}  % Cyan dossiers
+\definecolor{poshorange}{HTML}{D85820}  % Orange Ubuntu / Oh My Posh
+\definecolor{poshgray}{HTML}{E4E4E4}    % Gris clair segment utilisateur
+\definecolor{poshcyan}{HTML}{0087AF}    % Cyan profond segment chemin
+\definecolor{poshdark}{HTML}{2E3436}    % Texte sombre utilisateur
+\definecolor{poshdarkcyan}{HTML}{005F87}% Séparateur chevrons chemin
+
+% --- COULEUR SEPARATOR ---
+\definecolor{separator}{HTML}{E5D9F2}
+
+% --- COULEURS THÈME DRACULA (VS CODE) ---
+\definecolor{draculabg}{HTML}{000000} % Fond totalement dark (Noir pur)
+\definecolor{draculafg}{HTML}{F8F8F2}
+\definecolor{draculacomment}{HTML}{6272A4}
+\definecolor{draculapink}{HTML}{FF79C6}
+\definecolor{draculayellow}{HTML}{F1FA8C}
+\definecolor{draculacyan}{HTML}{8BE9FD}
+\definecolor{draculagreen}{HTML}{50FA7B}
+\definecolor{draculaorange}{HTML}{FFB86C}
+
+% COULEURS BOUTONS MAC & ICÔNES
+\definecolor{macred}{HTML}{FF5F56}
+\definecolor{macyellow}{HTML}{FFBD2E}
+\definecolor{macgreen}{HTML}{27C93F}
+
+% COULEURS CALLOUTS / ADMONITIONS (STYLE OBSIDIAN / GITHUB)
+\definecolor{tipbg}{HTML}{F0FDF4}
+\definecolor{tipborder}{HTML}{16A34A}
+\definecolor{warnbg}{HTML}{FFFBEB}
+\definecolor{warnborder}{HTML}{D97706}
+\definecolor{dangerbg}{HTML}{FEF2F2}
+\definecolor{dangerborder}{HTML}{DC2626}
+\definecolor{notebg}{HTML}{F5F3FF}
+\definecolor{noteborder}{HTML}{6B21A8}
+
+% Package pour styliser la table des matières
+\usepackage{tocloft}
+
+% Hyperref doit toujours être chargé en dernier
+\usepackage[colorlinks=true, linkcolor=mypurple, urlcolor=mypurple, citecolor=myred]{hyperref}
+
+% Détection de -shell-escape et chargement des bibliothèques tcolorbox
+\usepackage{pdftexcmds}
+\makeatletter
+\ifnum\pdf@shellescape=1
+  \tcbuselibrary{minted}
+\fi
+\makeatother
+\tcbuselibrary{listings}
+
+% ==========================================
+% --- CONFIGURATION DES LISTES (Puces modernes) ---
+% ==========================================
+\usepackage{enumitem}
+\setlist[itemize,1]{label=\textcolor{mypurple}{\textbullet}, leftmargin=*}
+\setlist[itemize,2]{label=\textcolor{mypurple!60}{$\circ$}, leftmargin=*}
+
+% ==========================================
+% --- CONFIGURATION DES EN-TÊTES / PIEDS ---
+% ==========================================
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{22pt} % Résolution du warning fancyhdr
+\fancyhead[L]{\fontsize{9}{11}\sffamily\color{gray} \module}
+\fancyhead[R]{\fontsize{9}{11}\sffamily\color{gray} \filiere}
+\fancyfoot[C]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{mypurple!30}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ==========================================
+% --- CONFIGURATION DE LA TABLE DES MATIÈRES ---
+% ==========================================
+\renewcommand{\cftsecfont}{\sffamily\bfseries\color{mypurple}}
+\renewcommand{\cftsecpagefont}{\sffamily\color{gray}}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftsecdotsep}}
+\renewcommand{\cftsecdotsep}{\cftdot}
+\setlength{\cftsecindent}{0pt}
+\setlength{\cftsecnumwidth}{2em}
+\renewcommand{\cftsubsecfont}{\sffamily\color{gray!80!black}}
+\renewcommand{\cftsubsecpagefont}{\sffamily\color{gray}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftsubsecdotsep}}
+\renewcommand{\cftsubsecdotsep}{\cftdot}
+\setlength{\cftsubsecindent}{2em}
+\setlength{\cftsubsecnumwidth}{2.5em}
+
+% ==========================================
+% --- CONFIGURATION DES TITRES DE SECTION ---
+% ==========================================
+\titleformat{\section}
+  {\normalfont\Large\bfseries\sffamily\color{mypurple}}
+  {\thesection.}
+  {0.5em}
+  {}
+  [\vspace{0.2ex}\color{mypurple!20}\titlerule]
+  
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\sffamily\color{gray!80!black}}
+  {\thesubsection}
+  {1em}
+  {}
+
+% ==========================================
+% --- CONFIGURATION DES CODES SOURCES ---
+% ==========================================
+\lstdefinelanguage{XMLStyled}{
+  morestring=[b]",
+  morecomment=[s]{<!--}{-->},
+  stringstyle=\color{myred},
+  identifierstyle=\color{black},
+  keywordstyle=\color{mypurple}\bfseries,
+  morekeywords={
+    xsd:schema,xsd:element,xsd:complexType,xsd:sequence,xsd:simpleType,
+    xsd:restriction,xsd:enumeration,xsd:attribute,xsd:extension,
+    xsd:simpleContent,xsd:minInclusive,xsd:maxInclusive
+  }
+}
+
+\lstdefinestyle{moderncode}{
+    basicstyle=\ttfamily\small,
+    numbers=left,
+    numberstyle=\scriptsize\color{gray},
+    stepnumber=1,
+    numbersep=10pt,
+    frame=none,
+    backgroundcolor=\color{codegray},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=2,
+    keepspaces=true,
+    captionpos=b,
+    xleftmargin=15pt,
+    xrightmargin=5pt,
+    frameshape={}{}{}{},
+    morestring=[b]",
+    morecomment=[s]{<!--}{-->},
+    stringstyle=\color{myred},
+    identifierstyle=\color{black},
+    keywordstyle=\color{mypurple}\bfseries
+}
+\lstset{style=moderncode}
+
+% --- STYLE LISTINGS: THÈME DRACULA ---
+\lstdefinestyle{draculastyle}{
+    language=Python,
+    backgroundcolor=\color{draculabg},
+    basicstyle=\ttfamily\footnotesize\color{draculafg},
+    identifierstyle=\color{draculafg}, 
+    keywordstyle=\color{draculapink}\bfseries,
+    stringstyle=\color{draculayellow},
+    commentstyle=\color{draculacomment}\itshape,
+    numberstyle=\tiny\color{draculacomment},
+    numbers=left,
+    stepnumber=1,
+    numbersep=10pt,
+    xleftmargin=24pt,
+    xrightmargin=5pt,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=4,
+    keepspaces=true,
+    emph={def, return, class, from, import, as, pass, if, elif, else, for, while, in, @tool},
+    emphstyle=\color{draculapink}\bfseries,
+    emph={[2]query, str, results, llm, agent, prompt, model, tools, temperature},
+    emphstyle={[2]\color{draculaorange}},
+    emph={[3]ChatOllama, HumanMessage, tool, create_react_agent, rag_search_opt},
+    emphstyle={[3]\color{draculacyan}}
+}
+
+% ==========================================
+% --- ICÔNES MODERNES (FONTAWESOME 5) ---
+% ==========================================
+\newcommand{\webicon}{\faGlobe}
+\newcommand{\greencheck}{\textcolor{macgreen}{\faCheckCircle}}
+\newcommand{\redcross}{\textcolor{myred}{\faTimesCircle}}
+\newcommand{\infocircle}{\textcolor{mypurple}{\faInfoCircle}}
+
+% ==========================================
+% --- ENVIRONNEMENTS TABULARRAY (TABLEAUX MODERNES) ---
+% ==========================================
+% Définition d'un composant de tableau réutilisable dans le préambule
+\NewTblrEnviron{modernTable}
+\SetTblrInner[modernTable]{
+    width = \textwidth,
+    rowsep = 6pt,
+    cells = {font = \sffamily, valign = m},
+    row{1} = {bg = mypurple, fg = white, font = \sffamily\bfseries}, % En-tête auto
+    row{even[2-Z]} = {bg = codegray}, % Lignes paires colorées automatiquement
+    hline{1,Z} = {1pt, mypurple},     % Bordures haut et bas
+}
+
+% Tableau pour matrice de comparaison (Feature Matrix)
+\NewTblrEnviron{featureTable}
+\SetTblrInner[featureTable]{
+    width = \textwidth,
+    rowsep = 6.5pt,
+    cells = {font = \sffamily, valign = m},
+    row{1} = {bg = mypurplelight!80, font = \sffamily\bfseries},
+    hline{1,2,Z} = {0.8pt, mypurple!50},
+}
+
+
+% 1. Boîte Focus (Material Design)
+\newtcolorbox{focusbox}[1][Focus]{
+  enhanced,
+  colback=white,
+  colframe=mypurple,
+  boxrule=1pt,
+  arc=4pt,
+  drop fuzzy shadow=gray!30,
+  title={\sffamily\bfseries #1},
+  coltitle=white,
+  attach boxed title to top left={xshift=15pt, yshift=-10pt},
+  boxed title style={
+    colback=mypurple,
+    arc=3pt,
+    outer arc=3pt,
+    boxrule=0pt
+  },
+  top=15pt,
+  bottom=10pt,
+  left=15pt,
+  right=15pt,
+  fontupper=\normalfont
+}
+
+% 2. Citation / Point clé épuré
+\newtcolorbox{citationbox}[1][]{
+  enhanced,
+  frame hidden,
+  colback=mypurplelight!30,
+  borderline west={4pt}{0pt}{mypurple},
+  fontupper=\itshape,
+  before skip=1.5em,
+  after skip=1.5em,
+  top=10pt,
+  bottom=10pt,
+  #1
+}
+
+% 3. Boîte d'Information Minimaliste
+\newtcolorbox{infobox}[1][Remarque]{
+  enhanced,
+  colback=codegray,
+  frame hidden,
+  borderline west={3pt}{0pt}{gray!40},
+  title={\infocircle\quad \textcolor{mypurple}{#1}},
+  coltitle=mypurple,
+  colbacktitle=codegray,
+  fonttitle=\sffamily\bfseries,
+  attach title to upper,
+  after title={\par\vspace{0.2em}},
+  top=8pt,
+  bottom=8pt,
+  left=10pt,
+  arc=4pt
+}
+
+% 4. Boîte "Étape de Processus" (Numérotation Auto)
+\newcounter{stepcounter}
+\newtcolorbox{etapebox}[1][]{
+  enhanced,
+  colback=white,
+  colframe=gray!40,
+  boxrule=0.5pt,
+  arc=4pt,
+  left=35pt,
+  right=10pt,
+  top=10pt,
+  bottom=10pt,
+  drop fuzzy shadow=gray!15,
+  before skip=1em,
+  after skip=1em,
+  before={\stepcounter{stepcounter}},
+  overlay={
+    \node[fill=mypurple, text=white, circle, inner sep=0pt, minimum size=20pt, font=\sffamily\bfseries] at ([xshift=22pt]frame.west) {\thestepcounter};
+  },
+  #1
+}
+
+% ==========================================
+% --- COMPOSANTS MODERNES : BADGES, CALLOUTS & KPI ---
+% ==========================================
+
+% 1. Badges & Pills en ligne (Tags & Statuts)
+\newtcbox{\badge}[1][mypurple]{
+  on line,
+  arc=3pt,
+  colback=#1!10,
+  colframe=#1!40,
+  fontupper=\sffamily\scriptsize\bfseries\color{#1!80!black},
+  boxrule=0.5pt,
+  boxsep=0pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt
+}
+
+\newtcbox{\pill}[1][mypurple]{
+  on line,
+  arc=8pt,
+  colback=#1,
+  colframe=#1,
+  fontupper=\sffamily\bfseries\tiny\color{white},
+  boxrule=0pt,
+  boxsep=0pt,
+  left=6pt, right=6pt, top=2pt, bottom=2pt
+}
+
+% 2. Touches de Clavier (<kbd> 3D)
+\newtcbox{\keystroke}{
+  on line,
+  arc=2.5pt,
+  colback=gray!10,
+  colframe=gray!40,
+  fontupper=\ttfamily\scriptsize\bfseries\color{gray!90!black},
+  boxrule=0.6pt,
+  drop fuzzy shadow=gray!40,
+  boxsep=0pt,
+  left=3.5pt, right=3.5pt, top=1.5pt, bottom=1.5pt
+}
+
+% 3. Boîtes d'Alerte Sémantiques (Style GitHub / Obsidian)
+\tcbset{
+  calloutstyle/.style={
+    enhanced,
+    breakable,
+    boxrule=0pt,
+    leftrule=3.5pt,
+    arc=3pt,
+    outer arc=3pt,
+    top=7pt,
+    bottom=7pt,
+    left=10pt,
+    right=10pt,
+    attach title to upper,
+    after title={\par\vspace{3pt}},
+    fonttitle=\sffamily\bfseries\normalsize,
+    drop fuzzy shadow=gray!12
+  }
+}
+
+\newtcolorbox{calloutTip}[1][Astuce \& Bonnes Pratiques]{
+  calloutstyle,
+  colback=tipbg,
+  colframe=tipborder,
+  coltitle=tipborder,
+  title={\textcolor{tipborder}{\faLightbulb}\hspace{0.5em}#1}
+}
+
+\newtcolorbox{calloutWarning}[1][Mise en Garde]{
+  calloutstyle,
+  colback=warnbg,
+  colframe=warnborder,
+  coltitle=warnborder,
+  title={\textcolor{warnborder}{\faExclamationTriangle}\hspace{0.5em}#1}
+}
+
+\newtcolorbox{calloutDanger}[1][Attention Critique]{
+  calloutstyle,
+  colback=dangerbg,
+  colframe=dangerborder,
+  coltitle=dangerborder,
+  title={\textcolor{dangerborder}{\faFire}\hspace{0.5em}#1}
+}
+
+\newtcolorbox{calloutNote}[1][Note Technique]{
+  calloutstyle,
+  colback=notebg,
+  colframe=noteborder,
+  coltitle=noteborder,
+  title={\textcolor{noteborder}{\faBookmark}\hspace{0.5em}#1}
+}
+
+% 4. Cartes d'Indicateurs Clés (KPI & Dashboard IA)
+\newtcolorbox{kpicard}[3]{
+  enhanced,
+  colback=white,
+  colframe=mypurple!25,
+  boxrule=0.8pt,
+  arc=6pt,
+  drop fuzzy shadow=gray!15,
+  top=8pt,
+  bottom=8pt,
+  left=2pt,
+  right=2pt,
+  halign=center,
+  valign=center,
+  before upper={%
+    {\fontsize{17}{20}\selectfont\sffamily\bfseries\color{mypurple} #1} \par\vspace{3pt}%
+    {\footnotesize\sffamily\bfseries\color{gray!80!black} #2} \par\vspace{2pt}%
+    {\scriptsize\sffamily #3}%
+  }
+}
+
+
+% ==========================================
+% --- THEME TERMINAL OH MY POSH (POWERLINE TIKZ) ---
+% ==========================================
+
+% 1. Symboles et icônes d'OS (Ubuntu par défaut, personnalisable avec FontAwesome / Nerd Fonts)
+\newcommand{\poshUbuntuIcon}{%
+  \begin{tikzpicture}[baseline=-0.35ex]
+    \node[circle, fill=white, inner sep=0pt, minimum size=11.2pt] {
+      \raisebox{0.06ex}{\textcolor{poshorange}{\fontsize{7.5}{8}\selectfont\faUbuntu}}
+    };
+  \end{tikzpicture}%
+}
+\newcommand{\poshLinuxIcon}{%
+  \begin{tikzpicture}[baseline=-0.35ex]
+    \node[circle, fill=white, inner sep=0pt, minimum size=11.2pt] {
+      \raisebox{0.06ex}{\textcolor{poshorange}{\fontsize{7.5}{8}\selectfont\faLinux}}
+    };
+  \end{tikzpicture}%
+}
+\newcommand{\poshAppleIcon}{%
+  \begin{tikzpicture}[baseline=-0.35ex]
+    \node[circle, fill=white, inner sep=0pt, minimum size=11.2pt] {
+      \raisebox{0.06ex}{\textcolor{poshorange}{\fontsize{7.5}{8}\selectfont\faApple}}
+    };
+  \end{tikzpicture}%
+}
+\newcommand{\poshWindowsIcon}{%
+  \begin{tikzpicture}[baseline=-0.35ex]
+    \node[circle, fill=white, inner sep=0pt, minimum size=11.2pt] {
+      \raisebox{0.06ex}{\textcolor{poshorange}{\fontsize{7.5}{8}\selectfont\faWindows}}
+    };
+  \end{tikzpicture}%
+}
+
+% 2. Séparateur de dossiers Oh My Posh vectoriel (flèche chevron pleine hauteur conforme à terminale.png)
+\newcommand{\poshsep}{%
+  \hspace{1.2mm}%
+  \tikz[baseline=-3.2pt, line width=0.85pt]{%
+    \draw[poshdarkcyan] (0, 2.25mm) -- (1.5mm, 0) -- (0, -2.25mm);%
+  }%
+  \hspace{1.2mm}%
+}
+
+% 3. Ligne 1 : Segments Powerline vectoriels emboîtés + connecteur supérieur
+\newcommand{\poshprompt}[3][\poshUbuntuIcon]{%
+  % #1: Icône OS (défaut: Ubuntu)
+  % #2: Nom d'utilisateur (ex: yazid)
+  % #3: Chemin (ex: \string~ \poshsep Bureau \poshsep Master\_SDIA \poshsep Template)
+  \begin{tikzpicture}[baseline=-0.6ex, every node/.style={inner sep=0pt}]
+    \def\segH{4.5mm}      % Hauteur d'un bloc Powerline
+    \def\chw{1.8mm}       % Largeur de pointe du chevron
+    \def\connR{1.2mm}     % Rayon de courbure du connecteur
+    \def\connExt{3.5mm}   % Déport gauche du connecteur
+    \def\wIco{6.0mm}      % Largeur bloc OS
+    
+    % Mesures automatiques des largeurs de texte
+    \node[anchor=west, font=\ttfamily\footnotesize] (txtUser) at (0,0) {\hspace{2.0mm}#2\hspace{2.0mm}};
+    \node[anchor=west, font=\ttfamily\footnotesize] (txtPath) at (0,0) {\hspace{2.0mm}#3\hspace{2.0mm}};
+    
+    \path let \p1 = ($(txtUser.east)-(txtUser.west)$) in coordinate (Wuser) at (\x1, 0);
+    \path let \p1 = (Wuser) in \pgfextra{\xdef\uW{\x1}};
+    
+    \path let \p1 = ($(txtPath.east)-(txtPath.west)$) in coordinate (Wpath) at (\x1, 0);
+    \path let \p1 = (Wpath) in \pgfextra{\xdef\pW{\x1}};
+
+    % Connecteur : ligne supérieure vers le bas
+    \draw[poshorange, line width=1.1pt, rounded corners=\connR]
+      (-\chw, 0) -- (-\chw-\connExt, 0) -- (-\chw-\connExt, -6.5pt);
+      
+    % Segment 1 : Orange (Badge Logo OS)
+    \fill[poshorange]
+      (-\chw, 0) -- (0, \segH/2) -- (\wIco, \segH/2) -- (\wIco+\chw, 0)
+      -- (\wIco, -\segH/2) -- (0, -\segH/2) -- cycle;
+    \node at (\wIco/2, 0) {#1};
+    
+    % Segment 2 : Gris clair (Utilisateur)
+    \fill[poshgray]
+      (\wIco, \segH/2) -- ++(\uW, 0) -- ++(\chw, -\segH/2) -- ++(-\chw, -\segH/2)
+      -- ++(-\uW, 0) -- ++(\chw, \segH/2) -- ++(-\chw, \segH/2) -- cycle;
+    \node[font=\ttfamily\footnotesize, text=poshdark] at ($(\wIco+\chw/2+\uW/2, 0)$) {#2};
+    
+    % Segment 3 : Cyan (Chemin)
+    \fill[poshcyan]
+      (\wIco+\uW, \segH/2) -- ++(\pW, 0) -- ++(\chw, -\segH/2) -- ++(-\chw, -\segH/2)
+      -- ++(-\pW, 0) -- ++(\chw, \segH/2) -- ++(-\chw, \segH/2) -- cycle;
+    \node[font=\ttfamily\footnotesize, text=white] at ($(\wIco+\uW+\chw/2+\pW/2, 0)$) {#3};
+  \end{tikzpicture}%
+}
+
+% 4. Ligne 2 : Connecteur inférieur + (optionnellement venv) + symbole $
+\newcommand{\poshcmd}[1][]{%
+  % #1: Environnement virtuel optionnel (ex: env_ai310)
+  \begin{tikzpicture}[baseline=-0.6ex, every node/.style={inner sep=0pt}]
+    \def\chw{1.8mm}
+    \def\connR{1.2mm}
+    \def\connExt{3.5mm}
+    \draw[poshorange, line width=1.1pt, rounded corners=\connR]
+      (-\chw-\connExt, 6.5pt) -- (-\chw-\connExt, 0) -- (0.8mm, 0);
+  \end{tikzpicture}%
+  \if\relax\detokenize{#1}\relax
+    \hspace{1.5mm}\textcolor{poshorange}{\textbf{\$}}\ %
+  \else
+    \hspace{1.2mm}\textcolor{poshcyan}{\footnotesize(#1)}\ \textcolor{poshorange}{\textbf{\$}}\ %
+  \fi
+}
+
+% 5. Terminal Linux (GNOME/Ubuntu) avec support thème Oh My Posh
+\newtcblisting{terminalbox}[1][]{
+  enhanced,
+  colback=ubuntubg,
+  colframe=ubuntubar,
+  colbacktitle=ubuntubar, % Fond de l'en-tête en sombre
+  arc=5pt,
+  boxrule=1pt,
+  drop fuzzy shadow=gray!30,
+  title={
+     \makebox[0pt][l]{\textcolor{ubuntugreen}{\faTerminal}}%
+     \hfill \textcolor{white!90}{\scriptsize\sffamily #1} \hfill
+     \makebox[0pt][r]{%
+       % Contrôles GNOME (minimiser, maximiser, fermer)
+       \tikz{\fill[gray!40] (0,0) circle (3.5pt); \draw[darkgray, line width=0.5pt] (-1.5pt,0) -- (1.5pt,0);}~%
+       \tikz{\fill[gray!40] (0,0) circle (3.5pt); \draw[darkgray, line width=0.5pt] (-1.5pt,-1.5pt) rectangle (1.5pt,1.5pt);}~%
+       \tikz{\fill[gray!40] (0,0) circle (3.5pt); \draw[darkgray, line width=0.5pt] (-1.5pt,-1.5pt) -- (1.5pt,1.5pt) (-1.5pt,1.5pt) -- (1.5pt,-1.5pt);}%
+     }
+  },
+  coltitle=white,
+  fonttitle=\sffamily,
+  top=6pt,
+  bottom=5pt,
+  left=4pt,
+  right=5pt,
+  listing engine=listings,
+  listing only,
+  listing options={
+      xleftmargin=0pt, % Annule la marge gauche héritée de la config globale
+      xrightmargin=0pt,
+      language={}, % Désactive la coloration des mots clés par défaut
+      basicstyle=\ttfamily\footnotesize\color{ubuntutext},
+      identifierstyle=\color{ubuntutext}, % Force le texte en clair
+      keywordstyle=\color{ubuntutext},
+      stringstyle=\color{ubuntutext},
+      backgroundcolor=\color{ubuntubg},
+      numbers=none, % Supprime les numéros de ligne
+      breaklines=true,
+      escapeinside={(*@}{@*)}, % Permet d'insérer des macros TikZ et couleurs dans le terminal
+      showstringspaces=false,
+      columns=fullflexible, % Conserve les espaces pour les tableaux de terminaux
+      keepspaces=true
+  }
+}
+
+% 6. Éditeur VS Code (Thème Dracula)
+% Si compilé avec -shell-escape, utilise minted (Pygments automatique).
+% Sinon, bascule automatiquement sur listings (draculastyle) pour une compatibilité totale.
+\makeatletter
+\ifnum\pdf@shellescape=1
+  % Style des numéros de ligne pour minted (Dracula : monospace, discret et intégré)
+  \renewcommand{\theFancyVerbLine}{\ttfamily\scriptsize\textcolor{draculacomment}{\arabic{FancyVerbLine}}}
+  
+  \newtcblisting{vscodebox}[2][]{
+    enhanced,
+    colback=draculabg,
+    colframe=gray!15!black, 
+    arc=6pt,
+    boxrule=1pt,
+    drop fuzzy shadow=gray!40,
+    title={
+      \vspace{2pt}
+      \begin{tikzpicture}[baseline=-0.3em]
+         \fill[macred] (0,0) circle (3pt); 
+         \fill[macyellow] (0.45,0) circle (3pt); 
+         \fill[macgreen] (0.9,0) circle (3pt);
+      \end{tikzpicture}
+      \hfill \textcolor{draculacyan}{\faJava}\ \textcolor{draculafg!80}{\footnotesize\sffamily\bfseries #2} \hfill \null
+    },
+    coltitle=white,
+    fonttitle=\sffamily,
+    top=4pt,
+    bottom=4pt,
+    left=2pt,
+    right=5pt,
+    listing only,
+    minted language=python,
+    minted style=dracula,
+    minted options={
+      fontsize=\footnotesize,
+      linenos,
+      numbersep=10pt,
+      xleftmargin=24pt,
+      breaklines=true,
+      tabsize=4,
+      #1
+    }
+  }
+\else
+  \newtcblisting{vscodebox}[2][]{
+    enhanced,
+    colback=draculabg,
+    colframe=gray!15!black, 
+    arc=6pt,
+    boxrule=1pt,
+    drop fuzzy shadow=gray!40,
+    title={
+      \vspace{2pt}
+      \begin{tikzpicture}[baseline=-0.3em]
+         \fill[macred] (0,0) circle (3pt); 
+         \fill[macyellow] (0.45,0) circle (3pt); 
+         \fill[macgreen] (0.9,0) circle (3pt);
+      \end{tikzpicture}
+      \hfill \textcolor{draculacyan}{\faJava}\ \textcolor{draculafg!80}{\footnotesize\sffamily\bfseries #2} \hfill \null
+    },
+    coltitle=white,
+    fonttitle=\sffamily,
+    top=4pt,
+    bottom=4pt,
+    left=2pt,
+    right=5pt,
+    listing only,
+    listing options={style=draculastyle, #1}
+  }
+\fi
+\makeatother
+
+
+% ==========================================
+% --- DÉBUT DU DOCUMENT ---
+% ==========================================
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\sffamily\color{darkblue}}{\thesubsubsection}{1em}{}
+\setcounter{tocdepth}{2}
+\makeatletter
+\renewcommand{\tableofcontents}{\@starttoc{toc}}
+\makeatother
+\begin{document}
+
+% ------------------------------------------
+% PAGE DE GARDE AMÉLIORÉE
+% ------------------------------------------
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+    % 1. Fond général très doux
+    \fill[lightbg] (current page.south west) rectangle (current page.north east);
+    
+    % 2. Vague supérieure polygonale moderne (Gradient Dégradé)
+    \shade[top color=mypurpledark, bottom color=mypurple!85!black] 
+        (current page.north west) -- (current page.north east) 
+        -- ([yshift=-7.6cm]current page.north east) 
+        -- ([yshift=-5.8cm]current page.north west) -- cycle;
+        
+    % 3. Accents dynamiques cyan / pourpre géométrique
+    \fill[poshcyan, opacity=0.80] 
+        ([yshift=-7.6cm]current page.north east) 
+        -- ++(-9.0cm, 0.9cm) 
+        -- ++(9.0cm, -1.9cm) -- cycle;
+        
+    \fill[myred, opacity=0.65] 
+        (current page.north east) 
+        -- ++(-4.2cm, 0) 
+        -- ++(4.2cm, -3.0cm) -- cycle;
+
+    % 4. Réseau de neurones vectoriel discret (Data / Graph Intelligence)
+    \coordinate (n1) at ([xshift=7.5cm, yshift=-2.0cm]current page.north west);
+    \coordinate (n2) at ([xshift=9.0cm, yshift=-1.4cm]current page.north west);
+    \coordinate (n3) at ([xshift=8.6cm, yshift=-3.2cm]current page.north west);
+    \coordinate (n4) at ([xshift=10.5cm, yshift=-2.2cm]current page.north west);
+    \coordinate (n5) at ([xshift=10.2cm, yshift=-3.9cm]current page.north west);
+    \coordinate (n6) at ([xshift=12.2cm, yshift=-2.8cm]current page.north west);
+    \coordinate (n7) at ([xshift=11.8cm, yshift=-4.5cm]current page.north west);
+
+    \draw[white!25, line width=0.6pt] (n1) -- (n2) -- (n4) -- (n6);
+    \draw[white!25, line width=0.6pt] (n1) -- (n3) -- (n5) -- (n7);
+    \draw[white!25, line width=0.6pt] (n2) -- (n5) -- (n6);
+    \draw[white!25, line width=0.6pt] (n3) -- (n2);
+    \draw[white!25, line width=0.6pt] (n4) -- (n7);
+
+    \foreach \pt in {n1,n2,n3,n4,n5,n6,n7} {
+        \fill[white!70] (\pt) circle (2pt);
+        \fill[white!20] (\pt) circle (4.5pt);
+    }
+
+    % Micro-points vectoriels discrets
+    \foreach \x in {6.5,7.2,...,13.5}
+        \foreach \y in {0.8,1.5,...,4.5}
+            \fill[white!15] ([xshift=\x cm, yshift=-\y cm]current page.north west) circle (0.8pt);
+
+    % 5. Ruban inférieur moderne
+    \shade[left color=mypurple, right color=poshcyan] 
+        ([yshift=0.8cm]current page.south west) rectangle ([yshift=0.92cm]current page.south east);
+    \fill[darkblue] 
+        (current page.south west) rectangle ([yshift=0.8cm]current page.south east);
+    \node[anchor=center, white!85, font=\sffamily\scriptsize\bfseries] at ([yshift=0.4cm]current page.south) {
+        \filiere\ --- \filierelong\ $\;\bullet\;$ \ecole\ $\;\bullet\;$ \annee
+    };
+\end{tikzpicture}
+
+% --- EN-TÊTE DE LA PAGE DE GARDE ---
+\vspace*{-1.2cm}
+\noindent
+\begin{minipage}[t]{0.42\textwidth}
+    % Carte Logo ENSET
+    \begin{tcolorbox}[
+        enhanced,
+        colback=white,
+        colframe=white,
+        boxrule=0pt,
+        arc=7pt,
+        width=5.0cm,
+        height=1.95cm,
+        valign=center,
+        halign=center,
+        drop fuzzy shadow=black!25
+    ]
+        \includegraphics[width=4.3cm, height=1.5cm, keepaspectratio]{images/logo_enset.png}
+    \end{tcolorbox}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.56\textwidth}
+    \raggedleft
+    \vspace*{0.15cm}
+    {\fontsize{12}{15}\selectfont\sffamily\bfseries\color{white} \ecole}\\[0.15cm]
+    {\sffamily\tiny\color{white!80} \universite}\\[0.2cm]
+    {\sffamily\scriptsize\bfseries\color{poshcyan!40} \filiere\ --- \filierelong}\\[0.1cm]
+    {\sffamily\tiny\color{white!70} \annee}
+\end{minipage}
+
+\vspace*{2.4cm}
+
+% --- BLOC CENTRAL TITRE (HERO CARD) ---
+\begin{center}
+    \begin{tcolorbox}[
+        enhanced,
+        colback=white,
+        colframe=mypurple!30,
+        arc=12pt,
+        boxrule=1pt,
+        drop lifted shadow=mypurple!15,
+        top=1.0cm, bottom=1.0cm, left=1cm, right=1cm
+    ]
+        \centering
+        % Badges de Contexte
+        \badge[poshcyan]{\faLayerGroup\ \module}
+        \hspace{0.5em}
+        \badge[mypurple]{\faGraduationCap\ \filiere}
+        
+        \vspace*{0.6cm}
+        
+        % Type de document
+        {\sffamily\bfseries\normalsize\color{mypurple}\MakeUppercase{\typedoc}}\\[0.35cm]
+        
+        % Titre du projet
+        {\fontsize{23}{28}\selectfont\sffamily\bfseries\color{darkblue} \sujet \par}
+        
+        \vspace*{0.45cm}
+        
+        % Séparateur design dégradé
+        \begin{tikzpicture}
+            \shade[left color=mypurple, right color=poshcyan] (-3,0) rectangle (3,0.06);
+            \fill[mypurple] (-0.3,-0.03) rectangle (0.3,0.09);
+        \end{tikzpicture}
+        
+        \vspace*{0.45cm}
+        
+        % Sous-titre descriptif
+        {\sffamily\small\color{gray!80!black}\itshape \soustitre \par}
+        
+        \vspace*{0.65cm}
+        
+        % Tags technologiques
+        \pill[mypurple]{Spring Boot} \pill[poshcyan]{Angular} \pill[macgreen!70!black]{Azure} \pill[poshorange]{Keycloak}
+    \end{tcolorbox}
+\end{center}
+
+\vspace*{0.4cm}
+
+% --- CARTES JUMELLES : ÉTUDIANT & ENCADRANT ---
+\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=14pt]
+    % Carte Étudiant
+    \begin{tcolorbox}[
+        enhanced,
+        colback=white,
+        colframe=mypurple!35,
+        boxrule=0.8pt,
+        arc=8pt,
+        borderline west={3.5pt}{0pt}{mypurple},
+        drop fuzzy shadow=gray!15,
+        top=9pt, bottom=9pt, left=12pt, right=10pt
+    ]
+        {\sffamily\scriptsize\bfseries\color{mypurple} \faUserGraduate\ \ RÉALISÉ PAR}\par\vspace{3pt}
+        {\sffamily\large\bfseries\color{darkblue} \auteur}\par\vspace{5pt}
+        {\sffamily\footnotesize\color{gray!80!black} \faEnvelope\ \href{mailto:\email}{\email}}\par\vspace{2.5pt}
+        {\sffamily\footnotesize\color{gray!80!black} \faGlobe\ \href{\portfolioUrl}{\portfolioTxt}}\par\vspace{2.5pt}
+        {\sffamily\footnotesize\color{gray!80!black} \faGithub\ \href{https://\github}{\github}}
+    \end{tcolorbox}%
+    % Carte Encadrement
+    \begin{tcolorbox}[
+        enhanced,
+        colback=white,
+        colframe=poshcyan!35,
+        boxrule=0.8pt,
+        arc=8pt,
+        borderline west={3.5pt}{0pt}{poshcyan},
+        drop fuzzy shadow=gray!15,
+        top=9pt, bottom=9pt, left=12pt, right=10pt
+    ]
+        {\sffamily\scriptsize\bfseries\color{poshcyan} \faChalkboardTeacher\ \ ENCADRÉ PAR}\par\vspace{3pt}
+        {\sffamily\large\bfseries\color{darkblue} \encadrant}\par\vspace{5pt}
+        {\sffamily\footnotesize\color{gray!80!black} \faUniversity\ \ecole}\par\vspace{2pt}
+{\sffamily\footnotesize\color{gray!80!black} \faBookReader\ Département Mathématiques et Informatique}
+    \end{tcolorbox}
+\end{tcbraster}
+
+\end{titlepage}
+
+% ------------------------------------------
+% SOMMAIRE
+% ------------------------------------------
+\newpage
+\begin{tcolorbox}[enhanced, colback=mypurplelight!15,
+colframe=mypurple, arc=8pt, boxrule=1.5pt,
+drop fuzzy shadow,
+  top=0.8cm,
+  bottom=0.8cm,
+  left=1cm,
+  right=1cm,
+  title={\sffamily\bfseries\LARGE\color{mypurple}TABLE DES MATIÈRES},
+  coltitle=mypurple,
+  colbacktitle=white,
+  attach boxed title to top center={yshift=-0.8cm}]
+\makeatletter
+{\sffamily\normalsize\@starttoc{toc}}
+\makeatother
+\end{tcolorbox}
+\newpage
+
+% ------------------------------------------
+
+\newcommand{\capture}[2]{%
+  \begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[enhanced,colback=white,colframe=mypurple!25,arc=5pt,
+      boxrule=0.6pt,drop fuzzy shadow=gray!15,boxsep=2pt,left=3pt,right=3pt,top=3pt,bottom=3pt]
+      \centering\includegraphics[width=0.98\linewidth,height=0.58\textheight,keepaspectratio]{images/#1.jpg}
+    \end{tcolorbox}
+    \caption{#2}\label{fig:#1}
+  \end{figure}
+}
+\section{Introduction et objectifs}
+\begin{focusbox}[Contexte]
+eBank est une application de démonstration bancaire construite autour de services indépendants. Elle regroupe la gestion des comptes, la vérification des profils, les demandes de crédit et les notifications. Une interface Angular donne accès aux parcours client, conseiller et administrateur.
+\end{focusbox}
+Le projet illustre la séparation des responsabilités, les échanges HTTP sécurisés et la livraison de conteneurs sur une machine virtuelle Azure. Les coordonnées bancaires produites sont fictives. Le périmètre reste celui d'un prototype pédagogique.
+\begin{tcbraster}[raster columns=4,raster column skip=5pt]
+\begin{kpicard}{5}{Services Java}{Services déployables}
+\end{kpicard}
+\begin{kpicard}{1}{Interface}{Angular}
+\end{kpicard}
+\begin{kpicard}{3}{Rôles}{Client, conseiller, admin}
+\end{kpicard}
+\begin{kpicard}{1}{VM Azure}{Ubuntu 24.04}
+\end{kpicard}
+\end{tcbraster}
+\section{Besoins fonctionnels}
+\begin{featureTable}{colspec={X[1] X[2]}}
+Fonction & Résultat attendu \\
+Profil et KYC & Compléter le profil, soumettre une pièce et suivre la décision. \\
+Comptes & Demander une ouverture, consulter les comptes et télécharger un RIB fictif. \\
+Crédit & Déposer une demande et consulter son statut et son historique. \\
+Conseiller & Examiner les dossiers et enregistrer une décision motivée. \\
+Administration & Superviser les comptes, ajuster les règles et consulter les traces. \\
+Communication & Recevoir des notifications et associer un compte Telegram. \\
+\end{featureTable}
+\begin{citationbox}
+Une décision bancaire doit être traçable et son effet doit rester cohérent lors d'une nouvelle tentative.
+\end{citationbox}
+\section{Architecture distribuée}
+Les composants sont réunis dans un dépôt Git. Chaque service Java possède son propre projet Maven. Le POM racine ne les agrège pas. La passerelle expose les routes métier et utilise la découverte Eureka. Keycloak assure l'identité et émet les jetons utilisés par les services.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=9mm and 11mm,
+ box/.style={draw=mypurple!65,fill=mypurplelight,rounded corners=4pt,align=center,minimum height=9mm,minimum width=28mm,font=\sffamily\small},
+ ext/.style={box,draw=poshcyan,fill=poshcyan!10},
+ arr/.style={-{Stealth},thick,draw=darkblue}]
+\node[box] (front) {Angular};
+\node[ext,above right=of front] (id) {Keycloak};
+\node[box,below right=of front] (gw) {Gateway};
+\node[box,right=of gw] (dis) {Eureka};
+\node[box,above right=of dis] (cust) {Customer};
+\node[box,right=of dis] (acc) {Comptes};
+\node[box,below right=of dis] (boot) {eBank Boot};
+\node[ext,right=18mm of acc] (db) {PostgreSQL};
+\draw[arr] (front) -- (id);
+\draw[arr] (front) -- (gw);
+\draw[arr] (gw) -- (dis);
+\draw[arr] (dis) -- (cust);
+\draw[arr] (dis) -- (acc);
+\draw[arr] (dis) -- (boot);
+\draw[arr] (cust) -- (db);
+\draw[arr] (acc) -- (db);
+\draw[arr] (boot) -- (db);
+\draw[arr,dashed,poshcyan] (acc.north) -- (cust.south);
+\end{tikzpicture}}
+\caption{Vue logique simplifiée des composants. Les flèches depuis Eureka représentent la résolution des services.}\label{fig:architecture}
+\end{figure}
+\begin{table}[H]
+\centering
+\begin{modernTable}{colspec={X[1] X[2]}}
+Composant & Responsabilité \\
+\texttt{gateway-service} & Routage HTTP et configuration CORS. \\
+\texttt{discovery-service} & Enregistrement et découverte des instances. \\
+\texttt{customer-service} & Profil client et cycle de vérification KYC. \\
+\texttt{ebank-service} & Ouverture, comptes, règles et audit. \\
+\texttt{ebank-boot} & Crédit, notifications, assistant et Telegram. \\
+\end{modernTable}
+\caption{Répartition des responsabilités.}\label{tab:services}
+\end{table}
+\subsection{Technologies}
+Le frontend utilise Angular 21, TypeScript, RxJS et le client Keycloak. Les services utilisent Spring Boot et Spring Cloud. Le POM racine indique Spring Boot 4.1.4 et Spring Cloud 2025.1.3. Les versions et paramètres de compilation de chaque service sont définis dans son propre POM. PostgreSQL et Flyway assurent la persistance et les migrations du profil de production.
+\section{Identité et autorisations}
+Keycloak fournit l'authentification OIDC. Les API protégées reçoivent un jeton Bearer et utilisent son sujet pour identifier le client. Les opérations de décision et de supervision sont réservées aux rôles concernés. Le profil de développement permet des essais avec des identités locales injectées par variables d'environnement.
+\begin{calloutWarning}[Périmètre de sécurité]
+Les documents du dépôt signalent un risque d'accès aux listes globales pour certains endpoints historiques. Vérifier les contrôles de propriété sur chaque route avant toute utilisation avec des données réelles. Le proxy doit aussi limiter l'accès à l'administration Keycloak.
+\end{calloutWarning}
+\capture{keycloak}{Console des utilisateurs du realm eBank. Les identités affichées ont été masquées.}
+\section{Parcours métier}
+\subsection{Profil, KYC et ouverture}
+\par\noindent\begin{etapebox}
+Le client complète son profil et soumet son dossier de vérification.
+\end{etapebox}
+\par\noindent\begin{etapebox}
+Le conseiller examine le dossier et consigne sa décision. Un profil complet et un KYC vérifié sont nécessaires pour demander un compte.
+\end{etapebox}
+\par\noindent\begin{etapebox}
+Le service de comptes contrôle les règles, enregistre la demande et son historique. Une approbation crée un compte de démonstration avec un solde initial nul.
+\end{etapebox}
+\capture{profil}{Formulaire de profil client avec données de démonstration.}
+\capture{kyc}{Statut et historique de vérification KYC.}
+\capture{ouverture-compte}{Étape de sélection du type de compte et suivi des demandes.}
+\subsection{Comptes et crédit}
+Le tableau de bord présente les comptes accessibles, leurs soldes et leurs types. La fiche détaillée permet de consulter les coordonnées fictives et de télécharger un PDF. Les demandes de crédit portent une référence, un montant, une durée, un canal et un statut. Le service de crédit vérifie la politique de validation avant l'enregistrement.
+\capture{dashboard-client}{Vue d'ensemble locale des comptes de démonstration.}
+\capture{detail-compte}{Fiche de compte et téléchargement du RIB fictif, avec coordonnées fictives de démonstration.}
+\capture{demandes-credit}{Historique des demandes de crédit et filtres.}
+\capture{conseiller-credit}{Vue conseiller et actions de décision sur les demandes.}
+\subsection{Administration et assistance}
+L'administration permet de consulter les comptes, d'ajuster leur statut et de modifier des paramètres métier. Le journal d'audit conserve les transitions. L'assistant présente des informations selon le contexte autorisé. La liaison Telegram utilise un code temporaire associé à l'identité connectée.
+\capture{admin-regles}{Paramètres métier dans la console d'administration.}
+\capture{telegram-liaison}{Parcours de liaison Telegram, code et QR masqués.}
+\capture{notifications-liste}{Liste des notifications persistantes.}
+\section{Implémentation et cohérence}
+\subsection{Ouverture et idempotence}
+La création d'une demande exige une clé d'idempotence. Le service recherche une demande antérieure pour le même sujet et la même clé. Lors de l'approbation, il vérifie à nouveau l'éligibilité et le nombre maximal de comptes. Les décisions sont historisées dans la transaction métier.
+\subsection{Extrait du service de crédit}
+L'extrait suivant provient de \texttt{CreditService.java}. Il montre le début de la création d'une demande.
+\begin{vscodebox}[language=Java]{CreditService.java}
+@Transactional
+public Application create(String subject, BigDecimal amount,
+                          int months, String channel) {
+    policy.validate(amount, months);
+    String reference = "CR-" + UUID.randomUUID();
+\end{vscodebox}
+\subsection{Livraison des événements}
+Les services de comptes et de clients enregistrent des événements dans une table outbox. Un ordonnanceur les transmet à eBank Boot par HTTP avec un jeton interne. La livraison peut être répétée après un échec. Le consommateur utilise l'identifiant stable de l'événement pour éviter les notifications en double.
+\begin{calloutNote}[Transport]
+La configuration Compose étudiée ne contient pas de broker Kafka. Le mécanisme présenté repose sur une outbox persistante et une livraison HTTP avec nouvelles tentatives.
+\end{calloutNote}
+\section{Exécution locale et validation}
+Le démarrage nécessite Java, Maven, Node.js, npm et Docker Compose. Les variables de démonstration doivent être renseignées dans un fichier local ignoré par Git. Les commandes ci-dessous correspondent aux procédures du dépôt.
+\begin{terminalbox}[Ubuntu --- Vérification de la configuration]
+(*@\poshprompt{etudiant}{ebank}{main}@*) docker compose config --quiet
+(*@\poshprompt{etudiant}{ebank}{main}@*) bash -n scripts/deploy.sh
+\end{terminalbox}
+\begin{terminalbox}[Ubuntu --- Frontend]
+(*@\poshprompt{etudiant}{ebank}{main}@*) cd angualr-front
+(*@\poshprompt{dev}{front}{main}@*) npm ci
+(*@\poshprompt{dev}{front}{main}@*) npm test -- --watch=false
+(*@\poshprompt{dev}{front}{main}@*) npm run build -- --configuration production
+\end{terminalbox}
+Le README indique une validation locale de 31 tests Angular et du parcours E2E avec des identités de démonstration. La documentation mentionne également un \texttt{mvn verify} réussi sur les cinq services le 25 décembre 2026. Ces résultats sont rapportés par le dépôt. Les captures montrent les écrans de démonstration et ne suffisent pas à établir à elles seules la réussite de tous les tests.
+\section{Intégration et déploiement continus}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=7mm,
+ b/.style={draw=mypurple,fill=mypurplelight,rounded corners=4pt,minimum height=10mm,minimum width=27mm,align=center,font=\sffamily},
+ a/.style={-{Stealth},thick,draw=poshcyan}]
+\node[b] (git) {Push main};
+\node[b,right=of git] (ci) {CI et tests};
+\node[b,right=of ci] (pub) {Publication\\GHCR};
+\node[b,right=of pub] (cd) {Déploiement\\SSH};
+\node[b,right=of cd] (vm) {VM Azure};
+\draw[a] (git)--(ci);\draw[a] (ci)--(pub);\draw[a] (pub)--(cd);\draw[a] (cd)--(vm);
+\end{tikzpicture}}
+\caption{Chaîne prévue par les workflows GitHub Actions.}\label{fig:cicd}
+\end{figure}
+La CI exécute les vérifications Maven par service, les tests et la compilation Angular, la validation Compose et des scans Trivy. Après une CI réussie sur un push de \texttt{main}, le workflow de publication construit six images OCI et les publie dans GHCR avec un tag lié au SHA du commit.
+\capture{publication-oci}{Publication OCI réussie, six tâches terminées. Cette vue ne prouve pas la réussite du déploiement.}
+Le workflow de déploiement vérifie la réussite de la CI et de la publication pour le SHA choisi. Il utilise l'environnement GitHub \texttt{production}, une connexion SSH et le script de déploiement sur le serveur. Le script récupère les images et lance Compose. Un retour à un tag précédent ne restaure pas automatiquement une migration SQL.
+\begin{calloutTip}[Vérification du déploiement]
+Contrôler l'exécution du workflow de déploiement, les journaux des conteneurs et les contrôles de santé. Tester ensuite un parcours authentifié depuis le domaine public.
+\end{calloutTip}
+\section{Environnement Azure observé}
+La capture du portail présente une VM Ubuntu 24.04 en cours d'exécution dans Sweden Central. La taille affichée est Standard D2as v6 avec deux processeurs virtuels et 8 Gio de mémoire. La capture établit l'existence et l'état affiché de la VM au moment de la prise de vue. Les identifiants et adresses de la VM sont masqués.
+\capture{azure-vm}{Vue d'ensemble de la machine virtuelle Azure.}
+Le déploiement décrit dans le dépôt utilise Docker Compose, Caddy pour les routes publiques et TLS, PostgreSQL et Keycloak. Les secrets doivent rester sur le serveur et dans les secrets GitHub. Le dimensionnement doit être validé par des mesures de charge. La documentation évoque Container Apps et PostgreSQL managé comme pistes d'évolution, sans provisionnement automatique de ces ressources dans le dépôt.
+
+\subsection{Connexion SSH et état des conteneurs}
+Le relevé fourni montre une connexion SSH à la VM puis la commande
+\texttt{docker ps}. L'extrait indique Ubuntu 24.04.5 LTS, une mémoire utilisée à
+33\,\% et un redémarrage système requis. Ces valeurs décrivent un instant précis.
+Les figures suivantes sont des transcriptions mises en forme du texte fourni.
+Les adresses et le chemin de clé ont été masqués.
+\capture{terminal-ssh}{Transcription du relevé de connexion SSH.}
+Le relevé affiche les cinq services Java et le frontend en état
+\texttt{healthy}, avec le tag de commit
+\texttt{8a59379d8652c877bb82a93e307772007dee4992}.
+Keycloak et PostgreSQL sont également indiqués comme sains. Caddy est indiqué
+comme actif et expose les ports 80 et 443. Ces observations corroborent la
+présence des conteneurs sur la VM au moment du relevé.
+\capture{terminal-docker-1}{Transcription de la première partie du résultat de docker ps.}
+\capture{terminal-docker-2}{Transcription de la suite du résultat de docker ps.}
+Un état de santé positif ne garantit pas à lui seul le bon fonctionnement
+de tous les parcours ni la réussite du workflow de déploiement.
+
+\section{Limites et perspectives}
+\begin{itemize}
+\item Vérifier les autorisations par propriétaire et la configuration réseau avant une ouverture externe.
+\item Vérifier le résultat du workflow CD et conserver les preuves de santé des services.
+\item Remplacer les comptes administrateurs temporaires de Keycloak et organiser la rotation des secrets.
+\item Mettre en place des sauvegardes chiffrées hors site et tester leur restauration.
+\item Mesurer la consommation mémoire et la latence, puis définir des alertes et une stratégie de montée en charge.
+\end{itemize}
+\section{Conclusion}
+eBank met en pratique une architecture à microservices, des parcours bancaires traçables et une chaîne de livraison conteneurisée. Les captures documentent les interfaces locales, la console Keycloak, la publication OCI et la VM Azure. La mise en exploitation exige encore une vérification complète des autorisations et du déploiement.
+\section{Références}
+\begin{itemize}
+\item \href{https://github.com/ahmed-douyry/Projet---Syst-mes-Distribu-s-microservices}{Dépôt eBank} : code, README et documentation DevOps.
+\item \href{https://docs.spring.io/spring-boot/}{Documentation Spring Boot}.
+\item \href{https://www.keycloak.org/documentation}{Documentation Keycloak}.
+\item \href{https://learn.microsoft.com/azure/virtual-machines/}{Documentation des machines virtuelles Azure}.
+\end{itemize}
+\end{document}

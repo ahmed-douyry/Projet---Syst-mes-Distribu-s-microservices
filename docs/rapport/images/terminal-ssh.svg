@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="454" viewBox="0 0 1500 454">
+<rect width="100%" height="100%" rx="16" fill="#181e2b"/>
+<path d="M16 0 H1484 Q1500 0 1500 16 V52 H0 V16 Q0 0 16 0" fill="#292f40"/>
+<circle cx="25" cy="26" r="7" fill="#ff605c"/>
+<circle cx="49" cy="26" r="7" fill="#ffbd44"/>
+<circle cx="73" cy="26" r="7" fill="#00ca4e"/>
+<text x="105" y="33" font-family="DejaVu Sans" font-size="19" fill="#e6e9f0">SSH — Ubuntu sur Azure · transcription du relevé</text>
+<text x="26" y="80" font-family="DejaVu Sans Mono" font-size="18" fill="#89e1bd" xml:space="preserve">ssh -i [clé masquée] ebankadmin@[adresse masquée]</text>
+<text x="26" y="109" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 7.0.0-1027-azure x86_64)</text>
+<text x="26" y="138" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve"></text>
+<text x="26" y="167" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">System information as of Sat Dec 26 16:30:01 UTC 2026</text>
+<text x="26" y="196" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">System load: 0.03                 Temperature: 49.9 C</text>
+<text x="26" y="225" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">Usage of /: 12.1% of 60.95GB      Processes: 209</text>
+<text x="26" y="254" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">Memory usage: 33%                 Swap usage: 0%</text>
+<text x="26" y="283" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">IPv4 address for eth0: [adresse masquée]</text>
+<text x="26" y="312" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve"></text>
+<text x="26" y="341" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">0 updates can be applied immediately.</text>
+<text x="26" y="370" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">*** System restart required ***</text>
+<text x="26" y="399" font-family="DejaVu Sans Mono" font-size="18" fill="#d9dfeb" xml:space="preserve">[utilisateur]@[vm]:~$ docker ps</text>
+</svg>
