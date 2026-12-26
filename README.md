@@ -26,7 +26,7 @@ Le rapport présente les besoins, l’architecture, les parcours métier, la sé
 - [Rapport PDF](docs/rapport/rapport.pdf)
 - [Source LaTeX](docs/rapport/rapport.tex)
 
-Les captures locales proviennent de l’interface de démonstration. Les données de démonstration sont conservées. Les identifiants Azure et Keycloak, les codes de liaison et les coordonnées personnelles identifiables ont été masqués. Elles illustrent les écrans observés et ne remplacent pas les résultats des tests automatisés.
+Les captures locales proviennent de l’interface de démonstration. Les données de démonstration sont conservées. Les identifiants Azure et Keycloak, les coordonnées personnelles identifiables ont été masqués. Elles illustrent les écrans observés et ne remplacent pas les résultats des tests automatisés.
 
 ### Parcours locaux
 
@@ -98,7 +98,7 @@ Référence, durée et chronologie de la décision.
 
 #### Liaison Telegram
 
-Génération d’un code temporaire. Le code et le QR sont masqués.
+Génération d’un code temporaire et affichage du QR code.
 
 ![Liaison Telegram](docs/screenshots/rapport/telegram-liaison.webp)
 
