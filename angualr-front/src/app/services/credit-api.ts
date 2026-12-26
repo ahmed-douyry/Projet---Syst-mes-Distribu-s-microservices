@@ -50,6 +50,13 @@ export class CreditApi {
   telegramStatus(): Observable<TelegramLinkStatus> {
     return this.http.get<TelegramLinkStatus>(this.telegramBase + '/link');
   }
+  telegramAvailability(): Observable<{ enabled: boolean; username: string | null }> {
+    return this.http.get<{ enabled: boolean; username: string | null }>(this.telegramBase + '/availability');
+  }
+
+  refreshTelegramIdentity(): Observable<void> {
+    return this.http.post<void>(this.telegramBase + '/link-identity', {});
+  }
 
   createPairingCode(): Observable<TelegramPairingCode> {
     return this.http.post<TelegramPairingCode>(this.telegramBase + '/link-code', {});

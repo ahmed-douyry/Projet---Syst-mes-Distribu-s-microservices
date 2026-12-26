@@ -9,7 +9,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-@Profile("prod")
+@Profile({"prod", "development"})
 public class ProductionSecurity {
     @Bean
     SecurityFilterChain security(HttpSecurity http) throws Exception {

@@ -19,7 +19,7 @@ class NotificationServiceTest {
     @BeforeEach
     void setUp() {
         JdbcTemplate jdbc = new JdbcTemplate(new DriverManagerDataSource("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1", "sa", ""));
-        jdbc.execute("CREATE TABLE bank_notification(id UUID PRIMARY KEY,subject VARCHAR(160),reference VARCHAR(40),decision VARCHAR(16),message VARCHAR(1000),created_at TIMESTAMP WITH TIME ZONE,read_at TIMESTAMP WITH TIME ZONE,CONSTRAINT uq_notification_decision UNIQUE(reference,decision))");
+        jdbc.execute("CREATE TABLE bank_notification(id UUID PRIMARY KEY,subject VARCHAR(160),reference VARCHAR(128),decision VARCHAR(80),message VARCHAR(1000),created_at TIMESTAMP WITH TIME ZONE,read_at TIMESTAMP WITH TIME ZONE)");
         alerts = mock(TelegramAlertService.class);
         service = new NotificationService(jdbc, alerts);
     }
@@ -46,5 +46,15 @@ class NotificationServiceTest {
 
         assertThat(service.unreadCount("client-1")).isZero();
         assertThat(service.unreadCount("client-2")).isEqualTo(1);
+    }
+
+    @Test
+    void outboxDeliveryIsIdempotentAndSupportsFullEventNames() {
+        UUID eventId = UUID.randomUUID();
+        service.recordOutboxEvent(eventId, "client-1", "request-123", "AccountOpeningApproved");
+        service.recordOutboxEvent(eventId, "client-1", "request-123", "AccountOpeningApproved");
+
+        assertThat(service.mine("client-1")).hasSize(1);
+        assertThat(service.mine("client-1").getFirst().decision()).isEqualTo("AccountOpeningApproved");
     }
 }

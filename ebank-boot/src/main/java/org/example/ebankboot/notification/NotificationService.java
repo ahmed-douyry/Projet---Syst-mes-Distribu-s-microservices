@@ -22,7 +22,7 @@ public class NotificationService {
 
     public void decision(String subject, String reference, String decision) {
         String message = "Votre demande " + reference + " a été " + ("ACCEPTED".equals(decision) ? "acceptée." : "refusée.");
-        UUID id = UUID.randomUUID();
+        UUID id = UUID.nameUUIDFromBytes((subject + ":" + reference + ":" + decision).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         try {
             jdbc.update("INSERT INTO bank_notification(id,subject,reference,decision,message,created_at) VALUES(?,?,?,?,?,?)",
                     id, subject, reference, decision, message, OffsetDateTime.now(ZoneOffset.UTC));
@@ -33,6 +33,32 @@ public class NotificationService {
                 @Override public void afterCommit() { send.run(); }
             });
         } else send.run();
+    }
+
+    public void recordOutboxEvent(UUID eventId, String subject, String reference, String eventType) {
+        String message = switch (eventType) {
+            case "AccountOpeningRequested" -> "Votre demande d’ouverture de compte a été transmise au conseiller.";
+            case "AccountOpeningApproved", "BankAccountCreated" -> "Votre compte de démonstration est disponible.";
+            case "AccountOpeningRejected" -> "Votre demande d’ouverture de compte a été refusée.";
+            case "AccountOpeningCancelled" -> "Votre demande d’ouverture de compte a été annulée.";
+            case "AccountSuspended" -> "Un compte a été suspendu par le service bancaire.";
+            case "AccountBlocked" -> "Un compte a été bloqué par le service bancaire.";
+            case "AccountActivated" -> "Un compte a été réactivé par le service bancaire.";
+            case "AccountClosed" -> "Un compte a été clôturé.";
+            case "KycSubmitted" -> "Votre dossier d’identité a été transmis au conseiller.";
+            case "KycApproved" -> "Votre identité a été validée. Vous pouvez demander un compte.";
+            case "KycRejected" -> "Votre dossier d’identité nécessite une correction.";
+            case "CustomerProfileCreated" -> "Votre espace client eBank est prêt à être complété.";
+            default -> "Une mise à jour est disponible dans votre espace eBank.";
+        };
+        int inserted;
+        try {
+            inserted = jdbc.update("INSERT INTO bank_notification(id,subject,reference,decision,message,created_at) VALUES(?,?,?,?,?,?)",
+                    eventId, subject, reference, eventType, message, OffsetDateTime.now(ZoneOffset.UTC));
+        } catch (org.springframework.dao.DuplicateKeyException duplicateDelivery) {
+            return;
+        }
+        if (inserted > 0) publish(subject);
     }
 
     public List<Notification> mine(String subject) {

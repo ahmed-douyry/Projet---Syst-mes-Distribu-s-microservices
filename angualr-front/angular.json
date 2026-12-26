@@ -25,9 +25,14 @@
                 "input": "public"
               }
             ],
-            "styles": ["node_modules/bootstrap-icons/font/bootstrap-icons.css", "src/styles.css"],
+            "styles": [
+              "src/bootstrap-icons-subset.css",
+              "src/styles.css"
+            ],
             "scripts": [],
-            "allowedCommonJsDependencies": ["qrcode"]
+            "allowedCommonJsDependencies": [
+              "qrcode"
+            ]
           },
           "configurations": {
             "production": {

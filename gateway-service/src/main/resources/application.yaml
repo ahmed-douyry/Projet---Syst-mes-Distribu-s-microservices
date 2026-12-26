@@ -19,6 +19,8 @@ spring:
     gateway:
       server:
         webflux:
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
           discovery:
             locator:
               enabled: true
@@ -26,9 +28,21 @@ spring:
             cors-configurations:
               '[/**]':
                 allowedOrigins:
-                 - "*"
+                  - ${APP_PUBLIC_ORIGIN:http://localhost:4200}
                 allowedMethods:
-                  - "*"
-
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
                 allowedHeaders:
-                  - "*"
+                  - Authorization
+                  - Content-Type
+                  - Accept
+                  - Last-Event-ID
+                  - Idempotency-Key
+                  - X-Correlation-ID
+                exposedHeaders:
+                  - Content-Disposition
+                  - X-Correlation-ID

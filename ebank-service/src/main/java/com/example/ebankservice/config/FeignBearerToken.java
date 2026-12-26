@@ -8,7 +8,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 @Configuration
-@Profile("prod")
+@Profile({"prod", "development"})
 public class FeignBearerToken {
     @Bean
     RequestInterceptor forwardBearerToken() {

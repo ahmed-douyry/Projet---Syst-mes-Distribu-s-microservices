@@ -6,11 +6,11 @@ docker compose version >/dev/null
 [[ -f .env ]] || { echo '.env manquant' >&2; exit 1; }
 [[ $(stat -c %a .env) == 600 ]] || { echo '.env doit avoir les permissions 600' >&2; exit 1; }
 set -a; source .env; set +a
-for key in DOMAIN ACME_EMAIL GHCR_OWNER IMAGE_TAG POSTGRES_PASSWORD KC_DB_PASSWORD CUSTOMER_DB_PASSWORD ACCOUNT_DB_PASSWORD CHAT_DB_PASSWORD KC_ADMIN_USER KC_ADMIN_PASSWORD GROQ_API_KEY TELEGRAM_TOKEN DISCORD_TOKEN; do
+for key in DOMAIN ACME_EMAIL GHCR_OWNER IMAGE_TAG POSTGRES_PASSWORD KC_DB_PASSWORD CUSTOMER_DB_PASSWORD ACCOUNT_DB_PASSWORD CHAT_DB_PASSWORD KC_ADMIN_USER KC_ADMIN_PASSWORD GROQ_API_KEY TELEGRAM_TOKEN DISCORD_TOKEN INTERNAL_EVENTS_TOKEN; do
   value=${!key:-}
   [[ -n "$value" && "$value" != REPLACE* && "$value" != 'your-github-user' ]] || { echo "Valeur manquante: $key" >&2; exit 1; }
 done
-[[ "$IMAGE_TAG" =~ ^sha-[0-9a-f]{40}$ || "$IMAGE_TAG" =~ ^v[0-9A-Za-z._-]+$ ]] || { echo 'IMAGE_TAG doit être une version ou un SHA complet' >&2; exit 1; }
+[[ "$IMAGE_TAG" =~ ^sha-[0-9a-f]{40}$ ]] || { echo 'IMAGE_TAG doit être un SHA complet publié par la CI' >&2; exit 1; }
 [[ "$DOMAIN" != example.com && "$ACME_EMAIL" != ops@example.com ]] || { echo 'Remplacer les valeurs exemple de DOMAIN et ACME_EMAIL' >&2; exit 1; }
 [[ "$GHCR_OWNER" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]*$ ]] || { echo 'GHCR_OWNER invalide' >&2; exit 1; }
 export DOMAIN

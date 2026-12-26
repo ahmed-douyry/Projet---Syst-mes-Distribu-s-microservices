@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpEventType } from '@angular/common/http';
-import { catchError, filter, finalize, map, Observable, of, startWith } from 'rxjs';
+import { catchError, filter, finalize, firstValueFrom, map, Observable, of, startWith } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
 import { MarkdownComponent } from 'ngx-markdown';
 import { parseSpringSse } from './spring-sse';
 import { environment } from '../../environments/environment';
+import { AuthSession } from '../services/auth-session';
+import { CreditApi } from '../services/credit-api';
+import { Telegram } from '../telegram/telegram';
 
 interface ChatResponse {
   type: 'sent' | 'download' | 'response' | 'error';
@@ -14,17 +17,27 @@ interface ChatResponse {
 
 @Component({
   selector: 'app-bootui',
-  imports: [FormsModule, AsyncPipe, MarkdownComponent],
+  imports: [FormsModule, AsyncPipe, MarkdownComponent, Telegram],
   templateUrl: './bootui.html',
   styleUrl: './bootui.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Bootui {
+export class Bootui implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthSession);
+  private readonly credit = inject(CreditApi);
+  readonly linkedConversation = signal(false);
   readonly query = signal('');
   readonly submittedQuery = signal('');
   readonly pending = signal(false);
   response$: Observable<ChatResponse> | null = null;
+
+  async ngOnInit(): Promise<void> {
+    if (!this.auth.enabled || !this.auth.isClient()) return;
+    try {
+      this.linkedConversation.set((await firstValueFrom(this.credit.telegramStatus())).linked);
+    } catch { /* The web assistant remains available when link status cannot be loaded. */ }
+  }
 
   askAgent(): void {
     this.ask(false);

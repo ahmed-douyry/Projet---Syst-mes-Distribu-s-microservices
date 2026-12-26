@@ -4,6 +4,7 @@
 @font-face{font-family:Manrope;src:url('../fonts/manrope-latin-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}
 @font-face{font-family:'IBM Plex Mono';src:url('../fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
 html.login-pf,html.login-pf body{min-height:100%}
+body#keycloak-bg{color-scheme:light;--canvas:#f3f6f5;--surface:#fff;--surface-muted:#f8faf9;--text:#142a33;--text-soft:#3e5660;--muted:#60747c;--input:#fff;--border:#e0e8e5;--border-strong:#cad8d3;--accent:#087f62;--accent-line:#bfe6d4;--accent-soft:#e6f5ed;--danger:#b43e4c;--danger-soft:#fff0f1;--shadow-md:0 18px 50px rgb(18 49 47 / 9%)}
 html.login-pf body,body#keycloak-bg{margin:0;background:var(--canvas)!important;color:var(--text);font-family:Manrope,sans-serif;-webkit-font-smoothing:antialiased}
 body#keycloak-bg *{box-sizing:border-box}
 body#keycloak-bg :focus-visible{outline:3px solid var(--accent);outline-offset:3px}

@@ -1,9 +1,12 @@
 package org.example.ebankboot.telegram;
 
 import org.example.ebankboot.agents.EbankAIAgent;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -14,16 +17,18 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 public class TelegramConversationService {
+    private static final Logger log = LoggerFactory.getLogger(TelegramConversationService.class);
     private final JdbcTemplate jdbc;
     private final TelegramLinkService links;
     private final EbankAIAgent agent;
     private final PersonalAccountLookup personalAccounts;
     private final CustomerSelfService selfService;
+    private final ObjectProvider<TelegramBot> bot;
     private final ConcurrentHashMap<String, CopyOnWriteArrayList<SseEmitter>> listeners = new ConcurrentHashMap<>();
 
     public TelegramConversationService(JdbcTemplate jdbc, TelegramLinkService links, EbankAIAgent agent, PersonalAccountLookup personalAccounts,
-            CustomerSelfService selfService) {
-        this.jdbc = jdbc; this.links = links; this.agent = agent; this.personalAccounts = personalAccounts; this.selfService = selfService;
+            CustomerSelfService selfService, ObjectProvider<TelegramBot> bot) {
+        this.jdbc = jdbc; this.links = links; this.agent = agent; this.personalAccounts = personalAccounts; this.selfService = selfService; this.bot = bot;
     }
 
     public List<Message> history(String subject, Instant before) {
@@ -41,18 +46,20 @@ public class TelegramConversationService {
         return webMessage(subject, content, correlationId, null);
     }
 
-    public Message webMessage(String subject, String content, UUID correlationId, String verifiedEmail) {
+    public Message webMessage(String subject, String content, UUID correlationId, org.springframework.security.oauth2.jwt.Jwt jwt) {
         TelegramLinkService.Link link = requireLink(subject);
         String clean = validate(content);
         Message incoming = save(link, "WEB", "USER", clean, null, correlationId, "PROCESSING");
         if (incoming == null) return existing(correlationId);
         try {
             publish(subject, "typing", "true");
-            String response = personalAccounts.isPersonalAccountsQuestion(clean)
-                    ? personalAccounts.answer(verifiedEmail)
+            boolean personalQuestion = personalAccounts.isPersonalAccountsQuestion(clean);
+            String response = personalQuestion
+                    ? jwt == null || !subject.equals(jwt.getSubject()) ? "Accès aux comptes refusé." : personalAccounts.answerAuthenticated(jwt)
                     : selfService.answer(subject, clean).orElseGet(() -> agent.chat(clean, conversationKey(link)));
             Message answer = save(link, "WEB", "ASSISTANT", response, null, null, "SENT");
             updateStatus(incoming.id(), "SENT");
+            relayToTelegram(link, clean, response);
             return answer;
         } catch (RuntimeException ex) {
             updateStatus(incoming.id(), "FAILED");
@@ -69,7 +76,7 @@ public class TelegramConversationService {
         try {
             publish(link.subject(), "typing", "true");
             String response = personalAccounts.isPersonalAccountsQuestion(clean)
-                    ? "Pour consulter vos comptes et soldes, ouvrez votre espace eBank connecté. Je ne demande pas d’identifiant client dans Telegram."
+                    ? telegramPersonalAccounts(link)
                     : selfService.answer(link.subject(), clean).orElseGet(() -> agent.chat(clean, conversationKey(link)));
             save(link, "TELEGRAM", "ASSISTANT", response, null, null, "SENT");
             updateStatus(incoming.id(), "SENT");
@@ -99,6 +106,27 @@ public class TelegramConversationService {
     }
 
     private String conversationKey(TelegramLinkService.Link link) { return "telegram:" + link.subject() + ":" + link.telegramId() + ":" + link.linkedAt().toEpochMilli(); }
+
+    private String telegramPersonalAccounts(TelegramLinkService.Link link) {
+        return "Pour consulter vos comptes et soldes, connectez-vous à eBank. Telegram ne dispose pas de votre session bancaire sécurisée.";
+    }
+
+    private void relayToTelegram(TelegramLinkService.Link link, String question, String answer) {
+        if (links.findBySubject(link.subject()).filter(current -> current.telegramId() == link.telegramId()
+                && current.linkedAt().equals(link.linkedAt())).isEmpty()) return;
+        try {
+            sendChunks(link.telegramId(), "Vous (web) : ", question);
+            sendChunks(link.telegramId(), "Assistant (web) : ", answer);
+        } catch (Exception ex) {
+            log.warn("Impossible de transmettre la conversation web au compte Telegram associé", ex);
+        }
+    }
+
+    private void sendChunks(long telegramId, String prefix, String content) throws org.telegram.telegrambots.meta.exceptions.TelegramApiException {
+        for (int start = 0; start < content.length(); start += 3500) {
+            bot.getObject().sendAlert(telegramId, prefix + content.substring(start, Math.min(content.length(), start + 3500)));
+        }
+    }
 
     private String validate(String content) {
         if (content == null || content.isBlank() || content.length() > 4000) throw new IllegalArgumentException("Message vide ou trop long");

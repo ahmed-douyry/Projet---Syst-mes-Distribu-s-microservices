@@ -41,7 +41,7 @@ export interface BankNotification {
   reference: string;
   message: string;
   createdAt: string;
-  decision: 'ACCEPTED' | 'REJECTED';
+  decision: string;
   readAt?: string | null;
 }
 

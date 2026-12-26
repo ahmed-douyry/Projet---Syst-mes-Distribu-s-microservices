@@ -1,0 +1,1 @@
+package com.example.customerservice.kyc;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface KycDecisionAuditRepository extends JpaRepository<KycDecisionAudit,UUID>{List<KycDecisionAudit> findByCustomerIdOrderByCreatedAtAsc(Long customerId);}

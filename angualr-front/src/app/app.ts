@@ -9,6 +9,7 @@ import { AuthSession } from './services/auth-session';
 import { NotificationsStore } from './services/notifications-store';
 import { BankNotification } from './model/credit.model';
 
+
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, Navbar, DatePipe],
@@ -22,6 +23,14 @@ export class App {
   readonly auth = inject(AuthSession);
   readonly notifications = inject(NotificationsStore);
   readonly notificationMenuOpen = signal(false);
+  toggleNotificationMenu(): void {
+    const open = !this.notificationMenuOpen();
+    this.notificationMenuOpen.set(open);
+    if (open) void this.notifications.load();
+  }
+  notificationTitle(type: string): string {
+    return ({ACCEPTED:'Demande de crédit acceptée',REJECTED:'Demande de crédit refusée',AccountOpeningRequested:'Demande de compte envoyée',AccountOpeningApproved:'Compte approuvé',AccountOpeningRejected:'Demande de compte refusée',AccountOpeningCancelled:'Demande de compte annulée',BankAccountCreated:'Compte créé',BankAccountActivated:'Compte activé',AccountActivated:'Compte réactivé',AccountSuspended:'Compte suspendu',AccountBlocked:'Compte bloqué',AccountClosed:'Compte clôturé',KycSubmitted:'Dossier KYC transmis',KycApproved:'Identité vérifiée',KycRejected:'Correction KYC demandée',KycReset:'Dossier KYC à compléter',CustomerProfileCreated:'Espace client prêt'} as Record<string,string>)[type] ?? 'Mise à jour eBank';
+  }
   readonly today = new Intl.DateTimeFormat('fr-FR', {
     day: 'numeric',
     month: 'long',
@@ -38,7 +47,8 @@ export class App {
   async openNotification(item: BankNotification): Promise<void> {
     if (!item.readAt) await this.notifications.markRead(item.id);
     this.notificationMenuOpen.set(false);
-    await this.router.navigate(['/credit'], { queryParams: { reference: item.reference } });
+    const destination = item.decision === 'ACCEPTED' || item.decision === 'REJECTED' ? '/credit' : item.decision.startsWith('Kyc') || item.decision === 'AccountOpeningRequested' || item.decision === 'AccountOpeningRejected' || item.decision === 'AccountOpeningCancelled' ? '/profile' : '/accounts';
+    await this.router.navigate([destination], destination === '/credit' ? {queryParams:{reference:item.reference}} : {});
   }
 
   private titleFor(path: string): string {

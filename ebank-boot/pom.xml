@@ -32,6 +32,8 @@
         <spring-ai.version>2.0.1</spring-ai.version>
     </properties>
     <dependencies>
+        <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><version>1.20.6</version><scope>test</scope></dependency>
+        <dependency><groupId>org.testcontainers</groupId><artifactId>junit-jupiter</artifactId><version>1.20.6</version><scope>test</scope></dependency>
         <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-flyway</artifactId></dependency>
         <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId></dependency>
 

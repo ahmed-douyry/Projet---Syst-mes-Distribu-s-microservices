@@ -3,6 +3,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, firstValueFrom, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { Account, AccountList, RequestStatus } from '../model/accounts.mode';
+import { AuthSession } from '../services/auth-session';
 import { AccountsApi } from '../services/accounts-api';
 import { PortfolioInsights } from '../components/portfolio-insights/portfolio-insights';
 import { MetricCard } from '../components/metric-card/metric-card';
@@ -19,13 +20,14 @@ const loadingState: AccountList = { accounts: [], status: RequestStatus.LOADING 
 })
 export class Accounts {
   private readonly api = inject(AccountsApi);
+  private readonly auth = inject(AuthSession);
   private readonly refreshTrigger = new Subject<void>();
   readonly requestStatus = RequestStatus;
   readonly state = toSignal(
     this.refreshTrigger.pipe(
       startWith(undefined),
       switchMap(() =>
-        this.api.list().pipe(
+        (this.auth.isAdmin() || this.auth.isAdvisor() ? this.api.listForAdmin() : this.api.list()).pipe(
           map((accounts): AccountList => ({ accounts, status: RequestStatus.SUCCESS })),
           catchError(() =>
             of<AccountList>({

@@ -1,9 +1,13 @@
+@if (linkedConversation()) {
+  <app-telegram />
+} @else {
 <section class="assistant-page" aria-labelledby="assistant-title">
   <div class="assistant-heading">
     <div>
       <p class="eyebrow">ASSISTANT INTELLIGENT</p>
       <h1 id="assistant-title">Assistant bancaire<span>.</span></h1>
       <p class="muted">Interrogez vos données clients et comptes en langage naturel.</p>
+      <p class="muted">Pour retrouver la même conversation sur votre téléphone, <a href="/telegram">associez Telegram à votre compte</a>.</p>
     </div>
     <span class="assistant-label"><i class="bi bi-stars" aria-hidden="true"></i> Espace d’analyse</span>
   </div>
@@ -58,3 +62,4 @@
     <p class="composer-note">Les réponses peuvent être incomplètes. Vérifiez les données importantes avant toute décision.</p>
   </div>
 </section>
+}

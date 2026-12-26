@@ -11,7 +11,7 @@ docker compose -f compose.dev.yaml logs -f ebank-boot
 docker compose -f compose.dev.yaml down
 ```
 
-Le profil Spring `development` correspond au Compose de développement. Le profil par défaut conserve les lancements Maven locaux existants ; `prod` active PostgreSQL et Flyway. Frontend `http://localhost:4200`, Keycloak `http://localhost:8181`, API Gateway `http://localhost:9999`. Le realm de démonstration n'est monté que dans ce fichier de développement. `docker compose down` conserve le volume H2. Les secrets restent dans `.env` non suivi par Git.
+Le profil Spring `development` correspond au Compose de développement. Le profil par défaut conserve les lancements Maven locaux existants ; `prod` active PostgreSQL et Flyway. Frontend `http://localhost:4200`, Keycloak `http://localhost:8181` (ou le port défini par `KEYCLOAK_HOST_PORT`), API Gateway `http://localhost:9999`. Le realm de démonstration n'est monté que dans ce fichier de développement. `docker compose down` conserve le volume H2 des conversations seulement. Les bases H2 de `customer-service` et `ebank-service` sont en mémoire et se réinitialisent au redémarrage. Les secrets restent dans `.env` non suivi par Git.
 
 ## Production
 

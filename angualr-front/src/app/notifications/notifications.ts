@@ -26,8 +26,30 @@ export class Notifications {
 
   async open(item: BankNotification): Promise<void> {
     if (!item.readAt) await this.store.markRead(item.id);
-    await this.router.navigate(['/credit'], { queryParams: { reference: item.reference } });
+    if (item.decision === 'ACCEPTED' || item.decision === 'REJECTED') {
+      await this.router.navigate(['/credit'], { queryParams: { reference: item.reference } });
+    } else if (item.decision.startsWith('Kyc')) {
+      await this.router.navigate(['/profile']);
+    } else if (item.decision.startsWith('AccountOpening') || item.decision === 'BankAccountCreated' || item.decision === 'BankAccountActivated') {
+      await this.router.navigate([item.decision === 'AccountOpeningApproved' || item.decision === 'BankAccountCreated' || item.decision === 'BankAccountActivated' ? '/accounts' : '/profile']);
+    } else {
+      await this.router.navigate(['/accounts']);
+    }
   }
+
+  title(type: string): string {
+    return ({
+      ACCEPTED: 'Demande de crédit acceptée', REJECTED: 'Demande de crédit refusée',
+      AccountOpeningRequested: 'Demande de compte envoyée', AccountOpeningApproved: 'Compte approuvé',
+      AccountOpeningRejected: 'Demande de compte refusée', AccountOpeningCancelled: 'Demande de compte annulée',
+      BankAccountCreated: 'Compte créé', BankAccountActivated: 'Compte activé', AccountActivated: 'Compte réactivé',
+      AccountSuspended: 'Compte suspendu', AccountBlocked: 'Compte bloqué', AccountClosed: 'Compte clôturé',
+      KycSubmitted: 'Dossier KYC transmis', KycApproved: 'Identité vérifiée', KycRejected: 'Correction KYC demandée', KycReset: 'Dossier KYC à compléter',
+      CustomerProfileCreated: 'Espace client prêt',
+    } as Record<string, string>)[type] ?? 'Mise à jour eBank';
+  }
+  isRejected(type: string): boolean { return type === 'REJECTED' || type.endsWith('Rejected'); }
+  isSuccess(type: string): boolean { return type === 'ACCEPTED' || type.endsWith('Approved') || type.endsWith('Created') || type.endsWith('Activated'); }
 
   groupFor(date: string): string {
     const today = new Date();

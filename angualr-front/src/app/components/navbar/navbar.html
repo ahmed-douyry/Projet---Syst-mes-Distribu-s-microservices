@@ -51,10 +51,10 @@
         <i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span>@if (notifications.unread()) { <span class="nav-notification-count">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span> }
       </a>
     }
-    @if (!auth.enabled || auth.isAdvisor()) {
+    @if (!auth.enabled || auth.isAdvisor() || auth.isAdmin()) {
       <p class="nav-label nav-group">CONSEILLER</p>
-      <a class="sidebar-link" routerLink="/advisor" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Suivi des crédits" title="Suivi des crédits" (click)="menuOpen.set(false)">
-        <i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Suivi des crédits</span>
+      <a class="sidebar-link" routerLink="/advisor" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Dossiers et décisions" title="Dossiers et décisions" (click)="menuOpen.set(false)">
+        <i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Dossiers et décisions</span>
       </a>
     }
     @if (auth.isAdmin()) {<a class="sidebar-link" routerLink="/admin" routerLinkActive="active" aria-label="Administration" title="Administration" (click)="menuOpen.set(false)"><i class="bi bi-gear" aria-hidden="true"></i><span>Administration</span></a>}

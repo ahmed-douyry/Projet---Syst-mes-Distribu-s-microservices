@@ -13,10 +13,8 @@ import java.util.UUID;
 @RequestMapping("/api/telegram/conversation")
 public class TelegramConversationController {
     private final TelegramConversationService service;
-    private final VerifiedEmailResolver emailResolver;
-    public TelegramConversationController(TelegramConversationService service, VerifiedEmailResolver emailResolver) {
+    public TelegramConversationController(TelegramConversationService service) {
         this.service = service;
-        this.emailResolver = emailResolver;
     }
 
     @GetMapping("/messages")
@@ -26,8 +24,7 @@ public class TelegramConversationController {
 
     @PostMapping("/messages")
     public TelegramConversationService.Message send(@AuthenticationPrincipal Jwt jwt, @RequestBody SendRequest request) {
-        String email = service.personalAccountQuestion(request.content()) ? emailResolver.resolve(jwt) : null;
-        return service.webMessage(jwt.getSubject(), request.content(), request.correlationId(), email);
+        return service.webMessage(jwt.getSubject(), request.content(), request.correlationId(), jwt);
     }
 
     @GetMapping(value = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

@@ -1,0 +1,82 @@
+/* Bootstrap Icons 1.13.2; MIT License. Generated from icons used in src. */
+@font-face {
+  font-display: block;
+  font-family: "bootstrap-icons";
+  src: url("../node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a") format("woff2"),
+url("../node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff?e34853135f9e39acf64315236852cd5a") format("woff");
+}
+.bi::before,
+[class^="bi-"]::before,
+[class*=" bi-"]::before {
+  display: inline-block;
+  font-family: bootstrap-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  vertical-align: -.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.bi-arrow-clockwise::before { content: "\f116"; }
+.bi-arrow-down::before { content: "\f128"; }
+.bi-arrow-down-right::before { content: "\f123"; }
+.bi-arrow-down-up::before { content: "\f127"; }
+.bi-arrow-left::before { content: "\f12f"; }
+.bi-arrow-right::before { content: "\f138"; }
+.bi-arrow-up::before { content: "\f148"; }
+.bi-arrow-up-right::before { content: "\f144"; }
+.bi-arrows::before { content: "\f6a2"; }
+.bi-arrows-fullscreen::before { content: "\f14d"; }
+.bi-bank2::before { content: "\f62f"; }
+.bi-bar-chart::before { content: "\f17e"; }
+.bi-bell::before { content: "\f18a"; }
+.bi-box-arrow-right::before { content: "\f1c3"; }
+.bi-calculator::before { content: "\f1e0"; }
+.bi-chat-heart::before { content: "\f714"; }
+.bi-chat-left-text::before { content: "\f252"; }
+.bi-check-circle-fill::before { content: "\f26a"; }
+.bi-check2::before { content: "\f272"; }
+.bi-check2-circle::before { content: "\f270"; }
+.bi-chevron-left::before { content: "\f284"; }
+.bi-chevron-right::before { content: "\f285"; }
+.bi-clipboard-data::before { content: "\f28c"; }
+.bi-clock-history::before { content: "\f292"; }
+.bi-cloud-slash::before { content: "\f2b8"; }
+.bi-copy::before { content: "\f759"; }
+.bi-credit-card::before { content: "\f2dc"; }
+.bi-download::before { content: "\f30a"; }
+.bi-eye::before { content: "\f341"; }
+.bi-eye-slash::before { content: "\f340"; }
+.bi-file-earmark-text::before { content: "\f38b"; }
+.bi-gear::before { content: "\f3e5"; }
+.bi-graph-up-arrow::before { content: "\f673"; }
+.bi-grid-1x2::before { content: "\f3f4"; }
+.bi-grid-1x2-fill::before { content: "\f3f3"; }
+.bi-hourglass-split::before { content: "\f41f"; }
+.bi-inbox::before { content: "\f42d"; }
+.bi-info-circle::before { content: "\f431"; }
+.bi-layout-sidebar-inset::before { content: "\f45d"; }
+.bi-layout-sidebar-inset-reverse::before { content: "\f45c"; }
+.bi-list::before { content: "\f479"; }
+.bi-moon-stars::before { content: "\f496"; }
+.bi-people::before { content: "\f4d0"; }
+.bi-person::before { content: "\f4e1"; }
+.bi-person-vcard::before { content: "\f8c9"; }
+.bi-pie-chart::before { content: "\f4e9"; }
+.bi-plus-lg::before { content: "\f64d"; }
+.bi-search::before { content: "\f52a"; }
+.bi-send-fill::before { content: "\f6b9"; }
+.bi-shield-check::before { content: "\f52f"; }
+.bi-shield-lock::before { content: "\f538"; }
+.bi-signpost-split::before { content: "\f549"; }
+.bi-sliders2::before { content: "\f789"; }
+.bi-stars::before { content: "\f589"; }
+.bi-sun::before { content: "\f5a2"; }
+.bi-telegram::before { content: "\f5b3"; }
+.bi-three-dots::before { content: "\f5d4"; }
+.bi-wallet2::before { content: "\f615"; }
+.bi-window::before { content: "\f620"; }
+.bi-x-circle::before { content: "\f623"; }
+.bi-x-lg::before { content: "\f659"; }

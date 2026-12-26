@@ -34,6 +34,7 @@ build/
 .env
 .env.*
 !.env.example
+keycloak/realm-ebank.local.json
 secrets/
 backups/
 deploy-state/
@@ -42,3 +43,6 @@ infra/keycloak/realm-production.json
 *.key
 __pycache__/
 *.pyc
+/angualr-front/output/playwright/
+/angualr-front/test-results/
+/angualr-front/playwright-report/

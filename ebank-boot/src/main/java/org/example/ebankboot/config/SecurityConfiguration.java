@@ -2,6 +2,7 @@ package org.example.ebankboot.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -13,10 +14,12 @@ public class SecurityConfiguration {
     @Bean
     SecurityFilterChain applicationSecurity(HttpSecurity http) throws Exception {
         return http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/telegram/**", "/api/credit/**", "/api/credit-applications/**", "/api/notifications/**"))
+                .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/telegram/**", "/api/credit/**", "/api/credit-applications/**", "/api/notifications/**").authenticated()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/internal/events").permitAll()
+                        .requestMatchers("/chat", "/chatStream", "/api/telegram/**", "/api/credit/**", "/api/credit-applications/**", "/api/notifications/**").authenticated()
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
                 .build();

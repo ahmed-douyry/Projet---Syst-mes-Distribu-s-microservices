@@ -11,26 +11,37 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 class PersonalAccountLookupTest {
     @Test
-    void returnsOnlyAccountsForVerifiedEmail() {
+    void returnsOnlyAccountsForAuthenticatedSubject() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         PersonalAccountLookup lookup = new PersonalAccountLookup(builder, "http://customer", "http://accounts");
-        server.expect(requestTo("http://customer/customers"))
-                .andRespond(withSuccess("[{\"id\":1,\"email\":\"client.demo@example.test\"},{\"id\":2,\"email\":\"client.autre@example.test\"}]", MediaType.APPLICATION_JSON));
-        server.expect(requestTo("http://accounts/bankAccounts"))
-                .andRespond(withSuccess("[{\"id\":\"A1\",\"customerID\":1,\"balance\":50.25},{\"id\":\"B2\",\"customerID\":2,\"balance\":9999}]", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://accounts/bankAccounts/mine"))
+                .andRespond(withSuccess("[{\"ownerSubject\":\"client-1\",\"type\":\"CURRENT_ACCOUNT\",\"accountNumber\":\"12345678\",\"balance\":50.25,\"currency\":\"MAD\",\"status\":\"ACTIVE\"}]", MediaType.APPLICATION_JSON));
+        var jwt = org.springframework.security.oauth2.jwt.Jwt.withTokenValue("test").header("alg", "none").claim("sub", "client-1").build();
 
-        String answer = lookup.answer("client.demo@example.test");
+        String answer = lookup.answerAuthenticated(jwt);
 
-        assertThat(answer).contains("A1", "50,25").doesNotContain("B2", "9999");
+        assertThat(answer).contains("5678", "50,25").doesNotContain("12345678");
         server.verify();
     }
 
     @Test
-    void neverLooksUpAccountsWithoutVerifiedEmail() {
+    void rejectsAccountsForAnotherSubject() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        PersonalAccountLookup lookup = new PersonalAccountLookup(builder, "http://customer", "http://accounts");
+        server.expect(requestTo("http://accounts/bankAccounts/mine"))
+                .andRespond(withSuccess("[{\"ownerSubject\":\"client-2\",\"type\":\"CURRENT_ACCOUNT\",\"accountNumber\":\"12345678\",\"balance\":9999}]", MediaType.APPLICATION_JSON));
+        var jwt = org.springframework.security.oauth2.jwt.Jwt.withTokenValue("test").header("alg", "none").claim("sub", "client-1").build();
+        assertThat(lookup.answerAuthenticated(jwt)).contains("Accès aux comptes refusé").doesNotContain("9999");
+    }
+
+    @Test
+    void recognizesAccountQuestions() {
         PersonalAccountLookup lookup = new PersonalAccountLookup(RestClient.builder(), "http://customer", "http://accounts");
-        assertThat(lookup.answer(null)).contains("profil client");
         assertThat(lookup.isPersonalAccountsQuestion("la liste des comptes")).isTrue();
+        assertThat(lookup.isPersonalAccountsQuestion("liste de compte")).isTrue();
+        assertThat(lookup.isPersonalAccountsQuestion("liste de mes comptes")).isTrue();
         assertThat(lookup.isPersonalAccountsQuestion("Consulter mon solde")).isTrue();
     }
 }

@@ -134,6 +134,7 @@ services:
       CUSTOMER_DB_URL: jdbc:postgresql://postgres:5432/customer
       CUSTOMER_DB_USER: customer
       CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+      INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:?INTERNAL_EVENTS_TOKEN required}
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
     networks: [app, data]
     depends_on:
@@ -153,6 +154,7 @@ services:
       ACCOUNT_DB_URL: jdbc:postgresql://postgres:5432/account
       ACCOUNT_DB_USER: account
       ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD}
+      INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:?INTERNAL_EVENTS_TOKEN required}
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
     networks: [app, data]
     depends_on:
@@ -175,8 +177,12 @@ services:
       CHAT_DB_PASSWORD: ${CHAT_DB_PASSWORD}
       GROQ_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY required}
       GROQ_TIMEOUT: ${GROQ_TIMEOUT:-PT60S}
+      INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:?INTERNAL_EVENTS_TOKEN required}
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:?TELEGRAM_TOKEN required}
+      TELEGRAM_USERNAME: ${TELEGRAM_USERNAME:-EbankAIAgent2026Bot}
       DISCORD_TOKEN: ${DISCORD_TOKEN:?DISCORD_TOKEN required}
+      TELEGRAM_ENABLED: ${TELEGRAM_ENABLED:-true}
+      DISCORD_ENABLED: ${DISCORD_ENABLED:-true}
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
       KEYCLOAK_USERINFO_URL: http://keycloak:8080/realms/ebank/protocol/openid-connect/userinfo
       MCP_CLIENT_ENABLED: ${MCP_CLIENT_ENABLED:-false}

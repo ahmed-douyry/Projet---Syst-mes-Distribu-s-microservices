@@ -20,13 +20,14 @@ export class Telegram implements OnInit, OnDestroy {
   private readonly api = inject(CreditApi);
   private readonly chat = inject(TelegramConversationApi);
   readonly status = signal<TelegramLinkStatus | null>(null);
+  readonly botAvailable = signal(false);
   readonly code = signal<TelegramPairingCode | null>(null);
   readonly loading = signal(true);
   readonly issuing = signal(false);
   readonly error = signal('');
   readonly copied = signal(false);
   readonly qrCode = signal('');
-  readonly botLink = 'https://t.me/EbankAIAgent2026Bot';
+  readonly botLink = signal('');
   readonly verificationMessage = signal('');
   readonly alertEnabled = signal(false);
   readonly messages = signal<TelegramMessage[]>([]);
@@ -50,7 +51,15 @@ export class Telegram implements OnInit, OnDestroy {
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private pollTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  ngOnInit(): void { void this.load(); }
+  ngOnInit(): void {
+    void this.load();
+    void firstValueFrom(this.api.telegramAvailability())
+      .then(status => {
+        this.botAvailable.set(status.enabled && !!status.username);
+        this.botLink.set(status.enabled && status.username ? `https://t.me/${status.username}` : '');
+      })
+      .catch(() => this.botAvailable.set(false));
+  }
   ngOnDestroy(): void {
     this.destroyed = true;
     this.stopStatusPolling();
@@ -71,6 +80,8 @@ export class Telegram implements OnInit, OnDestroy {
         : 'Pas encore de liaison enregistrée. Ouvrez le bot et appuyez sur Démarrer, ou envoyez /link suivi du code.');
       if (status.linked) {
         this.stopStatusPolling();
+        try { await firstValueFrom(this.api.refreshTelegramIdentity()); }
+        catch { if (!silent) this.error.set('Impossible de vérifier votre identité bancaire pour Telegram. Réessayez.'); }
         try { this.alertEnabled.set((await firstValueFrom(this.api.telegramAlerts())).enabled); } catch { this.alertEnabled.set(false); }
         if (!this.started) { this.started = true; void this.loadMessages(); this.startStream(); }
       } else if (this.started) {
@@ -87,12 +98,16 @@ export class Telegram implements OnInit, OnDestroy {
 
   async issueCode(): Promise<void> {
     if (this.issuing()) return;
+    if (!this.botAvailable()) {
+      this.error.set('La liaison Telegram est indisponible dans cet environnement. Le bot doit être activé avec un token valide.');
+      return;
+    }
     this.issuing.set(true);
     this.error.set('');
     try {
       const pairing = await firstValueFrom(this.api.createPairingCode());
       this.code.set(pairing);
-      this.qrCode.set(await QRCode.toDataURL(`${this.botLink}?start=${pairing.code}`, {
+      this.qrCode.set(await QRCode.toDataURL(`${this.botLink()}?start=${pairing.code}`, {
         errorCorrectionLevel: 'M', margin: 2, width: 220,
         color: { dark: '#172033', light: '#ffffff' },
       }));

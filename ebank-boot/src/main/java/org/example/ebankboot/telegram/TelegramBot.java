@@ -2,6 +2,7 @@ package org.example.ebankboot.telegram;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.TelegramBotsApi;
@@ -9,10 +10,14 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 @Component
+@ConditionalOnProperty(name = "telegram.enabled", havingValue = "true", matchIfMissing = true)
 public class TelegramBot extends TelegramLongPollingBot {
+    private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
     @Value("${telegram.token}")
     private String telegramBotToken;
     @Value("${telegram.username:EbankAIAgent2026Bot}")
@@ -65,7 +70,15 @@ public class TelegramBot extends TelegramLongPollingBot {
             if (answer != null) sendTextMessage(chatId, answer);
 
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            log.error("Impossible de traiter le message Telegram", e);
+            if (telegraRequest.hasMessage() && telegraRequest.getMessage().getChatId() != null) {
+                try {
+                    sendTextMessage(telegraRequest.getMessage().getChatId(),
+                            "Je n’ai pas pu traiter votre demande. Réessayez dans un instant.");
+                } catch (TelegramApiException sendError) {
+                    log.error("Impossible d’envoyer le message d’erreur Telegram", sendError);
+                }
+            }
         }
     }
 

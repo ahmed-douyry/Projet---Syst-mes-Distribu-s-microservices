@@ -25,41 +25,71 @@ public class PersonalAccountLookup {
     }
 
     public boolean isPersonalAccountsQuestion(String text) {
+        if (text == null || text.isBlank()) return false;
         String normalized = java.text.Normalizer.normalize(text.toLowerCase(Locale.ROOT), java.text.Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");
-        return normalized.matches("(?s).*(?:\\bsolde\\b|\\bmes? comptes?\\b|\\bliste des comptes\\b).*" );
+        return normalized.matches("(?s).*(?:\\bsolde\\b|\\bmes? comptes?\\b|\\b(?:afficher|voir|consulter|montrer|donner|compter|combien)\\s+(?:(?:la|le|les|des|de|mes|mon)\\s+){0,3}comptes?\\b|\\bliste\\s+(?:(?:de|des|mes|mon)\\s+){0,2}comptes?\\b).*" );
     }
 
-    public String answer(String verifiedEmail) {
-        if (verifiedEmail == null || verifiedEmail.isBlank()) {
-            return "Ce compte Keycloak ne dispose pas encore d’une identité bancaire vérifiée et associée à un profil client. Je ne peux afficher aucun solde pour ce compte. Les comptes de démonstration sont accessibles uniquement depuis leurs comptes Keycloak respectifs.";
+    public String answerAuthenticated(org.springframework.security.oauth2.jwt.Jwt jwt) {
+        return answerAccounts(jwt, false);
+    }
+    public String answerAccounts(org.springframework.security.oauth2.jwt.Jwt jwt, boolean supervision) {
+        if (supervision && !org.example.ebankboot.credit.JwtRoles.has(jwt,"ADMIN") && !org.example.ebankboot.credit.JwtRoles.has(jwt,"CONSEILLER")) return "Accès aux comptes refusé.";
+        if (jwt == null || jwt.getExpiresAt() != null && jwt.getExpiresAt().isBefore(java.time.Instant.now()))
+            return "Votre session a expiré. Veuillez vous reconnecter.";
+        try {
+            List<OwnedAccount> mine = rest.get().uri(accountsUrl + (supervision ? "/bankAccounts" : "/bankAccounts/mine"))
+                    .headers(headers -> headers.setBearerAuth(jwt.getTokenValue()))
+                    .retrieve().body(new ParameterizedTypeReference<List<OwnedAccount>>() {});
+            if (mine == null) return "Le service des comptes est temporairement indisponible. Réessayez plus tard.";
+            if (!supervision && mine.stream().anyMatch(account -> !jwt.getSubject().equals(account.ownerSubject())))
+                return "Accès aux comptes refusé.";
+            if (mine.isEmpty()) return "Aucun compte bancaire n’est associé à votre profil connecté.";
+            NumberFormat amount = NumberFormat.getNumberInstance(Locale.FRANCE);
+            amount.setMinimumFractionDigits(2);
+            amount.setMaximumFractionDigits(2);
+            StringBuilder result = new StringBuilder("Vos comptes bancaires :\n");
+            for (OwnedAccount account : mine) {
+                String number = account.accountNumber();
+                String masked = number == null ? "Non renseigné" : "••••" + number.substring(Math.max(0, number.length()-4));
+                result.append("- ").append(account.type()).append(" · ").append(masked)
+                    .append(" · Solde : ").append(account.balance() == null ? "indisponible" : amount.format(account.balance()))
+                    .append(" ").append(account.currency() == null ? "" : account.currency())
+                    .append(" · ").append(account.status()).append("\n");
+            }
+            return result.toString().stripTrailing();
+        } catch (org.springframework.web.client.HttpClientErrorException e) {
+            if (e.getStatusCode().value() == 401) return "Votre session a expiré. Veuillez vous reconnecter.";
+            if (e.getStatusCode().value() == 403) return "Accès aux comptes refusé.";
+            return "Le service des comptes est temporairement indisponible. Réessayez plus tard.";
+        } catch (org.springframework.web.client.RestClientException e) {
+            return "Le service des comptes est temporairement indisponible. Réessayez plus tard.";
         }
-        List<Customer> customers = rest.get().uri(customerUrl + "/customers").retrieve()
-                .body(new ParameterizedTypeReference<List<Customer>>() {});
-        if (customers == null) return "Le service des profils bancaires est indisponible.";
-        List<Customer> matches = customers.stream()
-                .filter(customer -> customer.email() != null && customer.email().equalsIgnoreCase(verifiedEmail))
-                .toList();
-        if (matches.size() != 1) {
-            return "Aucun profil bancaire unique n’est associé à votre identité connectée. Contactez un conseiller pour vérifier la liaison de votre profil.";
-        }
-        Long customerId = matches.getFirst().id();
-        List<Account> accounts = rest.get().uri(accountsUrl + "/bankAccounts").retrieve()
-                .body(new ParameterizedTypeReference<List<Account>>() {});
-        if (accounts == null) return "Le service des comptes bancaires est indisponible.";
-        List<Account> mine = accounts.stream().filter(account -> customerId.equals(account.customerID())).toList();
-        if (mine.isEmpty()) return "Aucun compte bancaire n’est associé à votre profil connecté.";
-        NumberFormat amount = NumberFormat.getNumberInstance(Locale.FRANCE);
-        amount.setMinimumFractionDigits(2);
-        amount.setMaximumFractionDigits(2);
-        StringBuilder answer = new StringBuilder("Comptes associés à votre profil :\n");
-        for (Account account : mine) {
-            answer.append("- Compte ").append(account.id()).append(" : solde ")
-                    .append(amount.format(account.balance())).append(" (devise non renseignée)\n");
-        }
-        return answer.toString().stripTrailing();
     }
 
-    record Customer(Long id, String email) { }
-    record Account(String id, Long customerID, double balance) { }
+    record OwnedAccount(String ownerSubject, String type, String accountNumber,
+            java.math.BigDecimal balance, String currency, String status) { }
+
+    public String customerDirectory(org.springframework.security.oauth2.jwt.Jwt jwt) {
+        try {
+            List<DirectoryCustomer> rows = rest.get().uri(customerUrl + "/customers")
+                    .headers(headers -> headers.setBearerAuth(jwt.getTokenValue()))
+                    .retrieve().body(new ParameterizedTypeReference<List<DirectoryCustomer>>() {});
+            if (rows == null || rows.isEmpty()) return "Aucun client n’est enregistré.";
+            StringBuilder out = new StringBuilder("Clients enregistrés (" + rows.size() + ") :\n");
+            for (DirectoryCustomer row : rows) out.append("- ").append(row.id()).append(" · ")
+                    .append(row.firstName()).append(" ").append(row.lastName()).append(" · ")
+                    .append(row.email()).append(" · KYC : ").append(row.kycStatus()).append("\n");
+            return out.toString().stripTrailing();
+        } catch (org.springframework.web.client.HttpClientErrorException e) {
+            if (e.getStatusCode().value() == 401) return "Votre session a expiré. Veuillez vous reconnecter.";
+            if (e.getStatusCode().value() == 403) return "Accès à la liste des clients refusé.";
+            return "Le service clients est temporairement indisponible.";
+        } catch (org.springframework.web.client.RestClientException e) {
+            return "Le service clients est temporairement indisponible.";
+        }
+    }
+    record DirectoryCustomer(Long id, String firstName, String lastName, String email, Object kycStatus) { }
+
 }

@@ -17,4 +17,6 @@ Le bot Telegram utilise le long polling ; aucun webhook Telegram n'existe dans c
 
 Les profils originaux utilisent H2, avec un schéma JDBC local pour `ebank-boot`. Le profil `prod` bascule sur PostgreSQL et Flyway. Aucun transfert automatique des données H2 existantes n'est inclus : exporter et valider les données avant la première migration de données réelles.
 
-Les `CommandLineRunner` qui injectent des clients et comptes de démonstration sont désactivés sous le profil `prod`. En production, les services métier exigent un JWT ; `ebank-service` transmet le jeton au service client via Feign pour conserver les appels internes existants.
+Le profil local peut créer quelques profils de démonstration, mais aucun compte bancaire aléatoire n'est maintenant ajouté au démarrage. Un compte apparaît uniquement après une demande client éligible et l'approbation d'un conseiller. Le profil `prod` utilise PostgreSQL et n'importe pas les utilisateurs de démonstration. En production, les services métier exigent un JWT ; `ebank-service` transmet le jeton au service client via Feign pour vérifier l'éligibilité.
+
+La base locale d'`ebank-service` est H2 en mémoire : un redémarrage la réinitialise. Le conteneur `ebank-boot` conserve uniquement ses données de conversation dans le volume `chat_dev`. Pour les données durables et les tests de concurrence, utiliser PostgreSQL avec Flyway et Testcontainers.

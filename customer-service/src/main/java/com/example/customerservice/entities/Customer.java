@@ -25,10 +25,10 @@ public class Customer {
     @Column(length=500) private String address;
     @Column(name="identity_document_type",length=32) private String identityDocumentType;
     @JsonIgnore @Column(name="identity_document_number",length=128) private String identityDocumentNumber;
-    @Enumerated(EnumType.STRING) @Column(name="kyc_status",nullable=false,length=16) private KycStatus kycStatus=KycStatus.NOT_STARTED;
+    @Builder.Default @Enumerated(EnumType.STRING) @Column(name="kyc_status",nullable=false,length=16) private KycStatus kycStatus=KycStatus.NOT_STARTED;
     @Column(name="kyc_verified_at") private Instant kycVerifiedAt;
-    @Column(name="created_at",nullable=false) private Instant createdAt=Instant.now();
-    @Column(name="updated_at",nullable=false) private Instant updatedAt=Instant.now();
+    @Builder.Default @Column(name="created_at",nullable=false) private Instant createdAt=Instant.now();
+    @Builder.Default @Column(name="updated_at",nullable=false) private Instant updatedAt=Instant.now();
     @Version private long version;
     @PrePersist void onCreate(){if(createdAt==null)createdAt=Instant.now();if(updatedAt==null)updatedAt=createdAt;if(kycStatus==null)kycStatus=KycStatus.NOT_STARTED;}
     @PreUpdate void onUpdate(){updatedAt=Instant.now();}

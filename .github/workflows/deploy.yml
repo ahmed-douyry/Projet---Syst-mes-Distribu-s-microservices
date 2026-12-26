@@ -5,17 +5,18 @@ on:
     types: [completed]
   workflow_dispatch:
     inputs:
-      image_tag:
-        description: 'Existing GHCR tag, e.g. sha-<full commit SHA>'
+      commit_sha:
+        description: 'Full commit SHA from a successful CI and image publication on main'
         required: false
+        type: string
       rollback:
         description: 'Restore the previous image tag'
         type: boolean
         default: false
-permissions: {contents: read}
+permissions: {contents: read, actions: read, packages: read}
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     environment: production
     concurrency:
@@ -24,7 +25,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || (inputs.rollback == true && github.sha || inputs.commit_sha) }}
+      - name: Verify successful CI and image publication for the release SHA
+        if: github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.rollback != true)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$RELEASE_SHA&branch=main&per_page=100" --jq '[.workflow_runs[] | select(.conclusion == "success" and .event == "push")] | length > 0' | grep -qx true
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/runs?head_sha=$RELEASE_SHA&branch=main&per_page=100" --jq '[.workflow_runs[] | select(.conclusion == "success" and .event == "workflow_run")] | length > 0' | grep -qx true
       - uses: webfactory/ssh-agent@v0.9.1
         with:
           ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
@@ -33,11 +44,11 @@ jobs:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
           SERVER_HOST_KEY: ${{ secrets.SERVER_HOST_KEY }}
-          IMAGE_TAG: ${{ github.event_name == 'workflow_run' && format('sha-{0}', github.event.workflow_run.head_sha) || inputs.image_tag }}
+          IMAGE_TAG: ${{ github.event_name == 'workflow_run' && format('sha-{0}', github.event.workflow_run.head_sha) || format('sha-{0}', inputs.rollback == true && github.sha || inputs.commit_sha) }}
           ROLLBACK: ${{ inputs.rollback }}
         run: |
           test -n "$SERVER_HOST" && test -n "$SERVER_USER" && test -n "$SERVER_HOST_KEY"
-          [[ "$IMAGE_TAG" =~ ^sha-[0-9a-f]{40}$ || "$IMAGE_TAG" =~ ^v[0-9A-Za-z._-]+$ ]]
+          if [ "$ROLLBACK" != true ]; then [[ "$IMAGE_TAG" =~ ^sha-[0-9a-f]{40}$ ]]; fi
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$SERVER_HOST_KEY" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
