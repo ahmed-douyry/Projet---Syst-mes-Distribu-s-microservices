@@ -170,6 +170,8 @@ services:
     image: ghcr.io/${GHCR_OWNER}/ebank-ebank-boot:${IMAGE_TAG}
     environment:
       <<: *java-env
+      EBANK_INTERNAL_ACCOUNTS_URL: http://ebank-service:8081
+      EBANK_INTERNAL_CUSTOMER_URL: http://customer-service:8080
       SERVER_PORT: '8082'
       EUREKA_INSTANCE_HOSTNAME: ebank-boot
       CHAT_DB_URL: jdbc:postgresql://postgres:5432/chat

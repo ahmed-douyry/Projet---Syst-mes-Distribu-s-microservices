@@ -13,4 +13,18 @@ import org.junit.jupiter.api.*;import org.testcontainers.containers.PostgreSQLCo
   Flyway.configure().dataSource(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword()).schemas(schema).defaultSchema(schema).locations("classpath:db/migration").load().migrate();
   try(Connection c=DriverManager.getConnection(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword());PreparedStatement p=c.prepareStatement("SELECT balance FROM "+schema+".bank_account WHERE id='legacy-account'")){try(ResultSet rs=p.executeQuery()){assertTrue(rs.next());assertEquals(0,new java.math.BigDecimal("123.45").compareTo(rs.getBigDecimal(1)));}}
  }
+ @Test void shouldConvertLegacyCurrencyColumnsWithoutChangingValues() throws Exception {
+  String schema="currency_upgrade_test";
+  try(Connection c=DriverManager.getConnection(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword());Statement s=c.createStatement()){s.execute("CREATE SCHEMA "+schema);}
+  Flyway.configure().dataSource(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword()).schemas(schema).defaultSchema(schema).locations("classpath:db/migration").target(org.flywaydb.core.api.MigrationVersion.fromVersion("2")).load().migrate();
+  try(Connection c=DriverManager.getConnection(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword());Statement s=c.createStatement()){
+   s.execute("INSERT INTO "+schema+".account_opening_request(id,owner_subject,account_type,currency,status,idempotency_key) VALUES('00000000-0000-0000-0000-000000000001','client-test','CURRENT_ACCOUNT','MAD','PENDING','currency-test')");
+  }
+  Flyway.configure().dataSource(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword()).schemas(schema).defaultSchema(schema).locations("classpath:db/migration").load().migrate();
+  try(Connection c=DriverManager.getConnection(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword());PreparedStatement p=c.prepareStatement("SELECT data_type FROM information_schema.columns WHERE table_schema=? AND column_name='currency' AND table_name IN ('account_opening_request','bank_account') ORDER BY table_name")){
+   p.setString(1,schema);
+   try(ResultSet rs=p.executeQuery()){int count=0;while(rs.next()){assertEquals("character varying",rs.getString(1));count++;}assertEquals(2,count);}
+  }
+  try(Connection c=DriverManager.getConnection(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword());Statement s=c.createStatement();ResultSet rs=s.executeQuery("SELECT currency FROM "+schema+".account_opening_request WHERE id='00000000-0000-0000-0000-000000000001'")){assertTrue(rs.next());assertEquals("MAD",rs.getString(1));}
+ }
 }

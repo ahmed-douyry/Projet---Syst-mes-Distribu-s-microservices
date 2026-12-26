@@ -90,3 +90,12 @@ L’application est disponible sur `http://localhost:4200`, Keycloak sur `http:/
 - [x] Environnement GitHub `production` créé avec revue requise et branche `main` seule ; secrets SSH du serveur configurés.
 - [ ] VM Azure Spot actuellement désallouée ; démarrage, synchronisation de `/opt/ebank/.env`, sauvegarde, publication GHCR, déploiement et contrôles publics restent à exécuter après la CI.
 - [x] Angular avant publication : 31 tests sur 15 fichiers, build production réussi et `npm audit --omit=dev --audit-level=critical` sans vulnérabilité ; cinq avertissements de budget CSS restent non bloquants.
+
+## Correctif Azure après la première mise en ligne
+
+- [x] Version `8605d31` active sur la VM Azure ; neuf conteneurs sains, site et Keycloak HTTP 200, API non authentifiée HTTP 401.
+- [x] Sauvegarde des quatre bases avant déploiement, contrôlée non vide.
+- [x] Écart PostgreSQL `CHAR(3)`/`VARCHAR(3)` corrigé sur la base existante et migration V5 ajoutée au dépôt ; test PostgreSQL de mise à niveau exécuté.
+- [x] Incident assistant web « service des comptes indisponible » : URL internes des services comptes et clients ajoutées à `compose.yaml`, appliquées sur Azure et vérifiées depuis `ebank-boot` (réponse 401 attendue sans JWT).
+- [ ] Parcours utilisateur authentifié sur Azure à revérifier dans le navigateur après cette correction ; aucun identifiant utilisateur Azure n'a été utilisé par l'agent.
+- [ ] CD GitHub par SSH bloqué par la règle NSG qui limite le port 22 à l'adresse de l'utilisateur. Le déploiement courant a été effectué depuis cette adresse ; préparer une voie CD sans ouvrir SSH publiquement.
