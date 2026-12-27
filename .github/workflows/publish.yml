@@ -18,6 +18,8 @@ jobs:
           - {folder: customer-service, image: customer-service}
           - {folder: ebank-service, image: ebank-service}
           - {folder: ebank-boot, image: ebank-boot}
+          - {folder: credit-service, image: credit-service}
+          - {folder: credit-notification-service, image: credit-notification-service}
     steps:
       - uses: actions/checkout@v4
         with:

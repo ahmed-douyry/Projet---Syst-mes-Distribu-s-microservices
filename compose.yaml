@@ -88,6 +88,8 @@ services:
       CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD:?CUSTOMER_DB_PASSWORD required}
       ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:?ACCOUNT_DB_PASSWORD required}
       CHAT_DB_PASSWORD: ${CHAT_DB_PASSWORD:?CHAT_DB_PASSWORD required}
+      CREDIT_DB_PASSWORD: ${CREDIT_DB_PASSWORD:?CREDIT_DB_PASSWORD required}
+      CREDIT_NOTIFICATION_DB_PASSWORD: ${CREDIT_NOTIFICATION_DB_PASSWORD:?CREDIT_NOTIFICATION_DB_PASSWORD required}
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
@@ -192,6 +194,7 @@ services:
       <<: *java-env
       EBANK_INTERNAL_ACCOUNTS_URL: http://ebank-service:8081
       EBANK_INTERNAL_CUSTOMER_URL: http://customer-service:8080
+      EBANK_CREDIT_SERVICE_URL: http://credit-service:8084
       SERVER_PORT: '8082'
       EUREKA_INSTANCE_HOSTNAME: ebank-boot
       CHAT_DB_URL: jdbc:postgresql://postgres:5432/chat
@@ -209,6 +212,7 @@ services:
       KEYCLOAK_USERINFO_URL: http://keycloak:8080/realms/ebank/protocol/openid-connect/userinfo
       MCP_CLIENT_ENABLED: ${MCP_CLIENT_ENABLED:-false}
       EBANK_KAFKA_ENABLED: 'true'
+      EBANK_KAFKA_NOTIFICATION_CONSUMER_ENABLED: 'false'
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     networks: [app, data]
     depends_on:
@@ -217,10 +221,51 @@ services:
       keycloak: {condition: service_healthy}
       customer-service: {condition: service_healthy}
       ebank-service: {condition: service_healthy}
+      credit-service: {condition: service_healthy}
       kafka: {condition: service_started}
     healthcheck: *java-health
     mem_limit: 768m
     cpus: 1.0
+    logging: *logs
+  credit-service:
+    <<: *java
+    image: ghcr.io/${GHCR_OWNER}/ebank-credit-service:${IMAGE_TAG}
+    environment:
+      <<: *java-env
+      SERVER_PORT: '8084'
+      CREDIT_DB_URL: jdbc:postgresql://postgres:5432/credit
+      CREDIT_DB_USER: credit
+      CREDIT_DB_PASSWORD: ${CREDIT_DB_PASSWORD:?CREDIT_DB_PASSWORD required}
+      INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:?INTERNAL_EVENTS_TOKEN required}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    networks: [app, data]
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka: {condition: service_started}
+    healthcheck: *java-health
+    mem_limit: 512m
+    cpus: 0.75
+    logging: *logs
+  credit-notification-service:
+    <<: *java
+    image: ghcr.io/${GHCR_OWNER}/ebank-credit-notification-service:${IMAGE_TAG}
+    environment:
+      <<: *java-env
+      SERVER_PORT: '8083'
+      NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/credit_notification
+      NOTIFICATION_DB_USER: credit_notification
+      NOTIFICATION_DB_PASSWORD: ${CREDIT_NOTIFICATION_DB_PASSWORD:?CREDIT_NOTIFICATION_DB_PASSWORD required}
+      INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:?INTERNAL_EVENTS_TOKEN required}
+      EBANK_INTERNAL_EVENTS_URL: http://ebank-boot:8082/api/internal/events
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    networks: [app, data]
+    depends_on:
+      postgres: {condition: service_healthy}
+      ebank-boot: {condition: service_healthy}
+      kafka: {condition: service_started}
+    healthcheck: *java-health
+    mem_limit: 384m
+    cpus: 0.5
     logging: *logs
   gateway-service:
     <<: *java

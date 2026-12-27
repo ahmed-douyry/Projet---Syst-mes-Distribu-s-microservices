@@ -90,6 +90,7 @@ public class CreditKafkaOutbox {
 
 @Component
 @ConditionalOnProperty(name = "ebank.kafka.enabled", havingValue = "true")
+@ConditionalOnProperty(name = "ebank.kafka.notification-consumer.enabled", havingValue = "true", matchIfMissing = true)
 class CreditDecisionNotificationConsumer {
     private final NotificationService notifications;
     CreditDecisionNotificationConsumer(NotificationService notifications) { this.notifications = notifications; }

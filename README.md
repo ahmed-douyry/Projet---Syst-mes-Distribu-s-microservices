@@ -221,10 +221,11 @@ flowchart LR
   Gateway --> Accounts[Service comptes]
   Gateway --> Customers[Customer service · profil et KYC]
   Gateway --> Assistant[Assistant IA et notifications]
-  Assistant --> CreditOutbox[Outbox des crédits]
+  Assistant --> CreditService[Service de crédit · base dédiée]
+  CreditService --> CreditOutbox[Outbox des crédits]
   CreditOutbox --> Kafka[Kafka · ebank.credit.events]
-  Kafka --> CreditNotifications[Consommateur de notifications]
-  CreditNotifications --> Notification
+  Kafka --> CreditNotifications[Service de notifications de crédit]
+  CreditNotifications -->|jeton interne · idempotence| Notification
   Accounts --> CustomerEligibility[Éligibilité KYC via Feign et JWT transmis]
   Accounts --> OutboxA[Outbox comptes]
   Customers --> OutboxC[Outbox KYC]
@@ -241,6 +242,8 @@ flowchart LR
 | `keycloak/` | Thème de connexion et realm local de démonstration |
 | `ebank-service/`, `customer-service/` | Services comptes et clients existants |
 | `ebank-boot/` | Assistant IA et bot Telegram existants |
+| `credit-service/` | Demandes de crédit, décisions, base dédiée et outbox Kafka |
+| `credit-notification-service/` | Consommateur Kafka indépendant, journal de livraison et reprise |
 | `gateway-service/`, `discovery-service/` | Passerelle et découverte existantes |
 
 ## Lancer l’interface
@@ -298,11 +301,15 @@ Les requêtes protégées portent un jeton Bearer. L’identité client est dér
 
 ## Événements Kafka des crédits
 
-`compose.dev.yaml` et `compose.yaml` fournissent un broker Kafka interne. Le service `ebank-boot` utilise `KAFKA_BOOTSTRAP_SERVERS=kafka:9092` et `EBANK_KAFKA_ENABLED=true`. Le topic `ebank.credit.events` est créé avec trois partitions. Chaque message utilise la référence `CR-…` comme clé et contient un UUID, la référence, le `sub` Keycloak, le type `CREATED` ou `DECIDED`, le statut et le canal. Aucun jeton, email, montant ou document d’identité n’est publié.
+`compose.dev.yaml` et `compose.yaml` fournissent un broker Kafka interne. Le nouveau `credit-service` possède sa propre base et publie sur `ebank.credit.events` avec trois partitions. Chaque message utilise la référence `CR-…` comme clé et contient un UUID, la référence, le `sub` Keycloak, le type `CREATED` ou `DECIDED`, le statut et le canal. Aucun jeton, email, montant ou document d’identité n’est publié. L’API Gateway continue à exposer les routes Angular historiques via `ebank-boot`, qui transmet les opérations au service de crédit avec un jeton interne. Le bot Telegram utilise ce même service après confirmation.
 
-Le dépôt Angular et le dépôt Telegram confirmé passent par `CreditService`. L’écriture de la demande et celle de l’événement dans `credit_kafka_outbox` sont dans la même transaction. Le dispatcher publie après commit, avec retry exponentiel ; un événement impossible à envoyer reste dans l’outbox après douze tentatives pour diagnostic. Le consommateur `ebank-credit-notifications` enregistre la notification après une décision. L’identifiant stable de notification évite un doublon après rejeu. Quand `EBANK_KAFKA_ENABLED=false`, le comportement direct antérieur reste disponible pour les essais sans broker.
+Le dépôt Angular et le dépôt Telegram confirmé passent par `credit-service`. L’écriture de la demande et celle de l’événement dans `credit_kafka_outbox` sont dans la même transaction. Le dispatcher publie après commit, avec retry exponentiel ; un événement impossible à envoyer reste dans l’outbox après douze tentatives pour diagnostic. Le service indépendant `credit-notification-service` consomme les décisions, conserve leur UUID et leur notification dans sa base, puis transmet la notification à l’API interne existante. Celle-ci la rend visible dans Angular. La transaction et l’UUID stable empêchent les doublons après rejeu et permettent de reprendre après une indisponibilité temporaire. Les anciennes demandes restent lisibles et traitables depuis la base historique de `ebank-boot` ; les nouveaux dépôts utilisent la base dédiée.
+
+En production, définir `CREDIT_DB_PASSWORD` et `CREDIT_NOTIFICATION_DB_PASSWORD` dans `.env`. Le déploiement crée les bases `credit` et `credit_notification` sur le serveur PostgreSQL existant, même si son volume est déjà initialisé. Aucune nouvelle instance PostgreSQL n’est nécessaire.
 
 Pour la démonstration locale : lancer `scripts/start-dev.sh`, déposer une demande dans Angular, puis une autre via Telegram avec `/credit MONTANT MOIS` et `/confirmer_credit`. Traiter la seconde dans l’espace conseiller et vérifier le statut, les indicateurs et la notification côté client. Les données sont fictives. L’extension « suivi des demandes via Telegram » est disponible avec la commande de suivi des demandes.
+
+Pour tester la reprise : arrêter `credit-notification-service`, traiter une demande, puis redémarrer ce service. La notification doit ensuite apparaître une seule fois. Son groupe Kafka est `ebank-credit-notification-service` ; les événements invalides sont ignorés sans afficher leur contenu et les erreurs temporaires sont retentées avec backoff.
 
 ## Vérification
 
