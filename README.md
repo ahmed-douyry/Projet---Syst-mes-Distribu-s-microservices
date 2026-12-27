@@ -2,7 +2,7 @@
 
 Application à microservices Spring avec frontend Angular. La refonte visuelle couvre le dashboard des comptes, l’assistant, les parcours de crédit client et conseiller, les notifications, la liaison Telegram et les écrans d’authentification Keycloak.
 
-Les parcours de profil/KYC, ouverture de compte, revue conseiller, supervision ADMIN, RIB PDF et notifications persistantes sont reliés aux services métier. Les événements sont persistés dans un Transactional Outbox puis livrés avec retry à `ebank-boot` par un endpoint interne protégé par jeton partagé. Compose ne contient pas de broker Kafka ; aucun broker n’est requis pour cette livraison HTTP.
+Les parcours de profil/KYC, ouverture de compte, revue conseiller, supervision ADMIN, RIB PDF et notifications persistantes sont reliés aux services métier. Les événements des comptes et du KYC utilisent leur outbox HTTP existante. Les demandes de crédit déposées depuis Angular ou Telegram et les décisions du conseiller sont enregistrées dans une outbox dédiée, puis publiées vers Apache Kafka avec la référence de la demande comme clé. Le consommateur crée les notifications de décision sans doublon.
 
 ## Aperçu de la refonte
 
@@ -221,11 +221,16 @@ flowchart LR
   Gateway --> Accounts[Service comptes]
   Gateway --> Customers[Customer service · profil et KYC]
   Gateway --> Assistant[Assistant IA et notifications]
+  Assistant --> CreditOutbox[Outbox des crédits]
+  CreditOutbox --> Kafka[Kafka · ebank.credit.events]
+  Kafka --> CreditNotifications[Consommateur de notifications]
+  CreditNotifications --> Notification
   Accounts --> CustomerEligibility[Éligibilité KYC via Feign et JWT transmis]
   Accounts --> OutboxA[Outbox comptes]
   Customers --> OutboxC[Outbox KYC]
   OutboxA -->|jeton interne · retries| Notification[Notifications persistantes]
   OutboxC -->|jeton interne · retries| Notification
+  Telegram -->|confirmation explicite| Assistant
   Telegram[Bot Telegram existant] --> Assistant
 ```
 
@@ -273,11 +278,10 @@ Les pages Angular attendent les routes suivantes via la passerelle :
 
 | Méthode | Route | Usage |
 | --- | --- | --- |
-| `POST` | `/CREDIT-SERVICE/api/credit-applications` | Déposer une demande de crédit |
-| `GET` | `/CREDIT-SERVICE/api/credit-applications/mine` | Historique du client connecté |
-| `GET` | `/CREDIT-SERVICE/api/credit-applications?from=&to=` | Tableau conseiller filtré par période |
-| `POST` | `/CREDIT-SERVICE/api/credit-applications/{reference}/decision` | Décision et motif du conseiller |
-| `GET` | `/CREDIT-SERVICE/api/telegram-link` | Statut de liaison du client |
+| `POST` | `/EBANK-BOOT/api/credit-applications` | Déposer une demande de crédit |
+| `GET` | `/EBANK-BOOT/api/credit-applications/mine` | Historique du client connecté |
+| `GET` | `/EBANK-BOOT/api/credit-applications?from=&to=` | Tableau conseiller filtré par période |
+| `POST` | `/EBANK-BOOT/api/credit-applications/{reference}/decision` | Décision et motif du conseiller |
 | `GET` | `/EBANK-BOOT/api/telegram/link` | Statut de liaison du compte Telegram |
 | `POST` | `/EBANK-BOOT/api/telegram/link-code` | Génération d’un code temporaire, JWT client requis |
 | `GET` | `/EBANK-BOOT/api/notifications/mine` | Notifications du client |
@@ -291,6 +295,14 @@ Les pages Angular attendent les routes suivantes via la passerelle :
 | `GET` | `/EBANK-SERVICE/bankAccounts/admin/audit` | Audit des changements de statut ADMIN |
 
 Les requêtes protégées portent un jeton Bearer. L’identité client est dérivée du JWT et les contrôles de rôle/propriété sont appliqués côté service. La création effective du compte suit une approbation conseiller et démarre à zéro. RIB, IBAN et numéros `DEMO-*` sont fictifs et ne peuvent servir à des paiements. Les migrations et l’outbox sont dans Flyway ; l’envoi d’événements est au moins une fois et la notification déduplique sur l’UUID stable d’événement.
+
+## Événements Kafka des crédits
+
+`compose.dev.yaml` et `compose.yaml` fournissent un broker Kafka interne. Le service `ebank-boot` utilise `KAFKA_BOOTSTRAP_SERVERS=kafka:9092` et `EBANK_KAFKA_ENABLED=true`. Le topic `ebank.credit.events` est créé avec trois partitions. Chaque message utilise la référence `CR-…` comme clé et contient un UUID, la référence, le `sub` Keycloak, le type `CREATED` ou `DECIDED`, le statut et le canal. Aucun jeton, email, montant ou document d’identité n’est publié.
+
+Le dépôt Angular et le dépôt Telegram confirmé passent par `CreditService`. L’écriture de la demande et celle de l’événement dans `credit_kafka_outbox` sont dans la même transaction. Le dispatcher publie après commit, avec retry exponentiel ; un événement impossible à envoyer reste dans l’outbox après douze tentatives pour diagnostic. Le consommateur `ebank-credit-notifications` enregistre la notification après une décision. L’identifiant stable de notification évite un doublon après rejeu. Quand `EBANK_KAFKA_ENABLED=false`, le comportement direct antérieur reste disponible pour les essais sans broker.
+
+Pour la démonstration locale : lancer `scripts/start-dev.sh`, déposer une demande dans Angular, puis une autre via Telegram avec `/credit MONTANT MOIS` et `/confirmer_credit`. Traiter la seconde dans l’espace conseiller et vérifier le statut, les indicateurs et la notification côté client. Les données sont fictives. L’extension « suivi des demandes via Telegram » est disponible avec la commande de suivi des demandes.
 
 ## Vérification
 

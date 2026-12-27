@@ -7,6 +7,21 @@ x-java: &java
     EUREKA_URL: http://discovery-service:8761/eureka/
     INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:-local-only-change-this-token}
 services:
+  kafka:
+    image: apache/kafka:4.0.1
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: '1'
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    networks: [app]
   frontend:
     build:
       context: .
@@ -74,7 +89,9 @@ services:
       KEYCLOAK_USERINFO_URL: http://keycloak:8080/realms/ebank/protocol/openid-connect/userinfo
       INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:-local-only-change-this-token}
       EBANK_CHAT_DB_URL: jdbc:h2:file:/tmp/telegram-chat;AUTO_SERVER=TRUE
-    depends_on: [discovery-service, customer-service, ebank-service, keycloak]
+      EBANK_KAFKA_ENABLED: 'true'
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on: [discovery-service, customer-service, ebank-service, keycloak, kafka]
     volumes: [chat_dev:/tmp]
   gateway-service:
     <<: *java

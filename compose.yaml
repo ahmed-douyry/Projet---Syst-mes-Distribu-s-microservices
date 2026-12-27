@@ -21,6 +21,26 @@ x-java: &java
     driver: json-file
     options: {max-size: 10m, max-file: '3'}
 services:
+  kafka:
+    image: apache/kafka:4.0.1
+    restart: unless-stopped
+    init: true
+    environment:
+      KAFKA_NODE_ID: '1'
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes: [kafka_data:/var/lib/kafka/data]
+    networks: [app]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    logging: *logs
   caddy:
     image: caddy:2.10.2-alpine
     restart: unless-stopped
@@ -188,6 +208,8 @@ services:
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
       KEYCLOAK_USERINFO_URL: http://keycloak:8080/realms/ebank/protocol/openid-connect/userinfo
       MCP_CLIENT_ENABLED: ${MCP_CLIENT_ENABLED:-false}
+      EBANK_KAFKA_ENABLED: 'true'
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     networks: [app, data]
     depends_on:
       postgres: {condition: service_healthy}
@@ -195,6 +217,7 @@ services:
       keycloak: {condition: service_healthy}
       customer-service: {condition: service_healthy}
       ebank-service: {condition: service_healthy}
+      kafka: {condition: service_started}
     healthcheck: *java-health
     mem_limit: 768m
     cpus: 1.0
@@ -221,6 +244,7 @@ networks:
   app: {}
   data: {internal: true}
 volumes:
+  kafka_data: {}
   pg_data: {}
   caddy_data: {}
   caddy_config: {}

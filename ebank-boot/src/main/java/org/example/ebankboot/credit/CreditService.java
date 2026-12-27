@@ -4,6 +4,7 @@ import org.example.ebankboot.notification.NotificationService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -16,8 +17,13 @@ public class CreditService {
     private final JdbcTemplate jdbc;
     private final CreditPolicy policy;
     private final NotificationService notifications;
+    private final CreditKafkaOutbox events;
+    @Autowired
+    public CreditService(JdbcTemplate jdbc, CreditPolicy policy, NotificationService notifications, CreditKafkaOutbox events) {
+        this.jdbc = jdbc; this.policy = policy; this.notifications = notifications; this.events = events;
+    }
     public CreditService(JdbcTemplate jdbc, CreditPolicy policy, NotificationService notifications) {
-        this.jdbc = jdbc; this.policy = policy; this.notifications = notifications;
+        this(jdbc, policy, notifications, null);
     }
 
     @Transactional
@@ -26,6 +32,7 @@ public class CreditService {
         String reference = "CR-" + UUID.randomUUID();
         jdbc.update("INSERT INTO credit_application(reference,subject,amount,duration_months,status,channel,created_at) VALUES(?,?,?,?,?,?,?)",
                 reference, subject, amount, months, "PENDING", channel, OffsetDateTime.now(ZoneOffset.UTC));
+        if (events != null && events.enabled()) events.enqueue(reference, subject, "CREATED", "PENDING", channel);
         return byReference(reference);
     }
 
@@ -40,6 +47,7 @@ public class CreditService {
             return jdbc.query("SELECT reference,subject,amount,duration_months,status,channel,created_at,decided_at,decision_reason FROM credit_application WHERE telegram_update_id=?",
                     this::map, updateId).getFirst();
         }
+        if (events != null && events.enabled()) events.enqueue(reference, subject, "CREATED", "PENDING", "TELEGRAM");
         return byReference(reference);
     }
 
@@ -70,7 +78,8 @@ public class CreditService {
         int updated = jdbc.update("UPDATE credit_application SET status=?,decided_at=?,decision_reason=? WHERE reference=? AND status='PENDING'",
                 decision, OffsetDateTime.now(ZoneOffset.UTC), reason, reference);
         if (updated == 0) throw new IllegalStateException("Cette demande a déjà reçu une décision.");
-        notifications.decision(current.clientId(), reference, decision);
+        if (events != null && events.enabled()) events.enqueue(reference, current.clientId(), "DECIDED", decision, current.channel());
+        else notifications.decision(current.clientId(), reference, decision);
         return byReference(reference);
     }
 
