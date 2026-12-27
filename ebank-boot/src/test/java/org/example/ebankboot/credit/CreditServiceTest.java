@@ -48,4 +48,12 @@ class CreditServiceTest {
         assertThat(repeated.reference()).isEqualTo(first.reference());
         assertThat(credits.mine("client-1")).hasSize(1);
     }
+
+    @Test void shouldRejectDecisionWithoutReason() {
+        var created = credits.create("client-1", new BigDecimal("10000"), 24, "ANGULAR");
+        assertThatThrownBy(() -> credits.decide(created.reference(), "REJECTED", " "))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(credits.mineByReference("client-1", created.reference()).status()).isEqualTo("PENDING");
+        assertThat(notifications.mine("client-1")).isEmpty();
+    }
 }

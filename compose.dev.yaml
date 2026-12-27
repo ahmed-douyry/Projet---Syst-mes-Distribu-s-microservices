@@ -7,6 +7,21 @@ x-java: &java
     EUREKA_URL: http://discovery-service:8761/eureka/
     INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:-local-only-change-this-token}
 services:
+  kafka:
+    image: apache/kafka:4.0.1
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: '1'
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    networks: [app]
   frontend:
     build:
       context: .
@@ -57,6 +72,16 @@ services:
     environment:
       <<: *java-env
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+  credit-service:
+    <<: *java
+    build: ./credit-service
+    environment:
+      <<: *java-env
+      CREDIT_DB_URL: jdbc:h2:file:/tmp/credit-service;AUTO_SERVER=TRUE
+      INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:-local-only-change-this-token}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on: [kafka]
+    volumes: [credit_dev:/tmp]
   ebank-boot:
     <<: *java
     build: ./ebank-boot
@@ -64,6 +89,7 @@ services:
       <<: *java-env
       EBANK_INTERNAL_ACCOUNTS_URL: http://ebank-service:8081
       EBANK_INTERNAL_CUSTOMER_URL: http://customer-service:8080
+      EBANK_CREDIT_SERVICE_URL: http://credit-service:8084
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       TELEGRAM_ENABLED: ${TELEGRAM_ENABLED:-false}
       DISCORD_ENABLED: ${DISCORD_ENABLED:-false}
@@ -74,8 +100,22 @@ services:
       KEYCLOAK_USERINFO_URL: http://keycloak:8080/realms/ebank/protocol/openid-connect/userinfo
       INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:-local-only-change-this-token}
       EBANK_CHAT_DB_URL: jdbc:h2:file:/tmp/telegram-chat;AUTO_SERVER=TRUE
-    depends_on: [discovery-service, customer-service, ebank-service, keycloak]
+      EBANK_KAFKA_ENABLED: 'true'
+      EBANK_KAFKA_NOTIFICATION_CONSUMER_ENABLED: 'false'
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on: [discovery-service, customer-service, ebank-service, keycloak, kafka, credit-service]
     volumes: [chat_dev:/tmp]
+  credit-notification-service:
+    <<: *java
+    build: ./credit-notification-service
+    environment:
+      <<: *java-env
+      NOTIFICATION_DB_URL: jdbc:h2:file:/tmp/credit-notifications;AUTO_SERVER=TRUE
+      INTERNAL_EVENTS_TOKEN: ${INTERNAL_EVENTS_TOKEN:-local-only-change-this-token}
+      EBANK_INTERNAL_EVENTS_URL: http://ebank-boot:8082/api/internal/events
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on: [kafka, ebank-boot]
+    volumes: [credit_notifications_dev:/tmp]
   gateway-service:
     <<: *java
     build: ./gateway-service
@@ -88,3 +128,5 @@ networks:
   app: {}
 volumes:
   chat_dev: {}
+  credit_notifications_dev: {}
+  credit_dev: {}

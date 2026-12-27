@@ -48,6 +48,8 @@ public class NotificationService {
             case "KycSubmitted" -> "Votre dossier d’identité a été transmis au conseiller.";
             case "KycApproved" -> "Votre identité a été validée. Vous pouvez demander un compte.";
             case "KycRejected" -> "Votre dossier d’identité nécessite une correction.";
+            case "CreditApproved" -> "Votre demande de crédit a été acceptée.";
+            case "CreditRejected" -> "Votre demande de crédit a été refusée.";
             case "CustomerProfileCreated" -> "Votre espace client eBank est prêt à être complété.";
             default -> "Une mise à jour est disponible dans votre espace eBank.";
         };

@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [discovery-service, gateway-service, customer-service, ebank-service, ebank-boot]
+        service: [discovery-service, gateway-service, customer-service, ebank-service, ebank-boot, credit-service, credit-notification-service]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +61,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [discovery-service, gateway-service, customer-service, ebank-service, ebank-boot, angualr-front]
+        service: [discovery-service, gateway-service, customer-service, ebank-service, ebank-boot, credit-service, credit-notification-service, angualr-front]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

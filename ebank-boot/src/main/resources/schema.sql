@@ -17,3 +17,5 @@ ALTER TABLE bank_notification ALTER COLUMN decision TYPE VARCHAR(80);
 ALTER TABLE bank_notification DROP CONSTRAINT IF EXISTS uq_notification_decision;
 CREATE TABLE IF NOT EXISTS telegram_alert_preference (subject VARCHAR(160) PRIMARY KEY, enabled BOOLEAN NOT NULL DEFAULT FALSE);
 ALTER TABLE credit_application ADD COLUMN IF NOT EXISTS telegram_update_id BIGINT UNIQUE;
+CREATE TABLE IF NOT EXISTS credit_kafka_outbox (id UUID PRIMARY KEY, reference VARCHAR(40) NOT NULL, subject VARCHAR(160) NOT NULL, event_type VARCHAR(16) NOT NULL, status VARCHAR(16) NOT NULL, channel VARCHAR(16) NOT NULL, created_at TIMESTAMP WITH TIME ZONE NOT NULL, published_at TIMESTAMP WITH TIME ZONE, attempts INT NOT NULL DEFAULT 0, next_attempt_at TIMESTAMP WITH TIME ZONE NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_credit_kafka_outbox_due ON credit_kafka_outbox(published_at, next_attempt_at);
